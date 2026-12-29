@@ -127,6 +127,8 @@ export default function Navbar() {
     { href: "/events", label: "Events" },
     { href: "/courses", label: "Courses" },
     { href: "/courses-played", label: "Golf Map" },
+    { href: "/tools", label: "Free Golf Tools" },
+    { href: "/blog", label: "Golf Guides" },
   ];
 
   const communityItems = [

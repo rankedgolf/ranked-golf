@@ -187,6 +187,24 @@ const foundingSpotsLeft = Math.max(
         </div>
       </section>
 
+      <section className="mx-auto mt-16 max-w-6xl px-6" aria-labelledby="golf-resources">
+        <h2 id="golf-resources" className="text-3xl font-extrabold tracking-tight">
+          Build a better next round
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Link href="/blog" className="rounded-2xl border bg-white p-6 transition hover:border-green-700 hover:shadow-sm">
+            <h3 className="text-xl font-bold">Golf Guides &amp; Tips</h3>
+            <p className="mt-2 text-gray-600">Explore scoring strategies, practice, simulator golf, equipment and more.</p>
+            <p className="mt-4 font-semibold text-green-700">Read the golf guides →</p>
+          </Link>
+          <Link href="/tools" className="rounded-2xl border bg-green-50 p-6 transition hover:border-green-700 hover:shadow-sm">
+            <h3 className="text-xl font-bold">Free Golf Calculators</h3>
+            <p className="mt-2 text-gray-600">Calculate your Course Handicap, estimate a Score Differential or plan to break 90.</p>
+            <p className="mt-4 font-semibold text-green-700">Explore the free tools →</p>
+          </Link>
+        </div>
+      </section>
+
  <section className="mx-auto mt-16 max-w-5xl px-6">
   <div className="rounded-2xl border bg-gradient-to-r from-green-50 to-white p-10">
     <div className="text-center">

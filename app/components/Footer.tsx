@@ -10,6 +10,8 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
+          <Link href="/tools" className="transition hover:text-black">Free Golf Tools</Link>
+          <Link href="/blog" className="transition hover:text-black">Golf Guides</Link>
           <Link
             href="/privacy"
             className="transition hover:text-black"

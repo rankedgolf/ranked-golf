@@ -1,5 +1,29 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import {golfTools} from '@/lib/tools/catalog';
-export const metadata:Metadata={title:'Free Golf Calculators & Score Planning Tools | Ranked Golf',description:'Calculate your Course Handicap, estimate a Score Differential and plan to break 90. Free golf tools with no signup required.',alternates:{canonical:'/tools'}};
-export default function ToolsPage(){return <main className="bg-slate-50 px-6 py-16 text-slate-900"><div className="mx-auto max-w-6xl"><p className="text-sm font-bold uppercase tracking-widest text-emerald-800">Prepare. Play. Progress.</p><h1 className="mt-4 max-w-3xl text-5xl font-bold tracking-tight">Free golf tools for your next better round.</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Know your strokes, understand your score and build a realistic scoring plan. Start with a tool below. Every calculation is free and works without an account.</p><div className="mt-12 grid gap-6 md:grid-cols-3">{golfTools.map((t,i)=><Link key={t.slug} href={`/tools/${t.slug}`} className="rounded-3xl border bg-white p-7 shadow-sm hover:border-emerald-700"><p className="text-sm font-bold text-emerald-800">0{i+1} / FREE TOOL</p><h2 className="mt-6 text-2xl font-bold">{t.title}</h2><p className="mt-4 leading-7 text-slate-600">{t.description}</p><p className="mt-6 font-semibold text-emerald-800">Try the calculator →</p></Link>)}</div><section className="mt-16 rounded-3xl bg-emerald-950 p-8 text-white"><h2 className="text-3xl font-bold">Keep the progress going.</h2><p className="mt-4 max-w-2xl leading-7 text-emerald-100">Use your next round to start a record. Track scores, follow your ranking and find challenges that give you a reason to play again.</p><Link href="/signup?source=tools" className="mt-6 inline-block rounded-xl bg-white px-6 py-3 font-semibold text-emerald-950">Create my account →</Link></section></div></main>}
+import { golfTools } from '@/lib/tools/catalog';
+
+export const metadata: Metadata = {
+  title:'Free Golf Calculators & Score Planning Tools | Ranked Golf',
+  description:'Calculate Course Handicap and Playing Handicap, understand your Score Differential and build a scoring plan for nine or 18 holes. Free golf calculators with no signup required.',
+  alternates:{canonical:'/tools'},
+};
+
+const cardExamples = {
+  'course-handicap-calculator': { value: '14', label: 'Course Handicap', detail: '12.0 index · 130 slope · par 72 · rating 72.0' },
+  'score-differential-calculator': { value: '11.3', label: 'Score Differential', detail: '85 score · 130 slope · rating 72.0 · PCC 0' },
+  'break-90-score-planner': { value: '89', label: 'Projected score', detail: '5 pars · 9 bogeys · 4 doubles · par 72' },
+};
+
+export default function ToolsPage() {
+  return <main className="min-h-screen bg-slate-50 text-slate-900">
+    <header className="bg-emerald-950 text-white"><div className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-8 sm:pt-16"><h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Free golf calculators for your next round.</h1><p className="mt-4 max-w-2xl text-lg leading-relaxed text-emerald-100">Know your strokes, understand your performance and build a realistic scoring plan. Every tool is free and works without an account.</p></div></header>
+    <div className="mx-auto -mt-8 max-w-6xl px-4 pb-14 sm:px-8">
+      <div className="grid gap-5 md:grid-cols-3">{golfTools.map(tool=>{
+        const example=cardExamples[tool.slug];
+        return <Link key={tool.slug} href={`/tools/${tool.slug}`} className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-600 hover:shadow-md sm:p-6"><h2 className="text-xl font-extrabold leading-tight tracking-tight">{tool.title}</h2><p className="mt-3 text-sm leading-relaxed text-slate-600">{tool.description}</p><div className="mt-5 rounded-2xl bg-slate-100 p-4"><p className="text-xs text-slate-500">Example: {example.label}</p><p className="mt-1 text-4xl font-extrabold tabular-nums text-emerald-950">{example.value}</p><p className="mt-2 text-xs leading-relaxed text-slate-600">{example.detail}</p></div><ul className="mt-5 space-y-2 text-sm text-slate-700">{tool.highlights.map(item=><li key={item} className="flex items-center gap-2"><span aria-hidden="true" className="font-bold text-emerald-700">✓</span>{item}</li>)}</ul><span className="mt-auto pt-5 font-bold text-emerald-800 group-hover:underline">Open calculator →</span></Link>;
+      })}</div>
+      <section className="mt-10 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8"><div><h2 className="text-2xl font-extrabold tracking-tight text-emerald-950">Turn the numbers into progress.</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">Track real rounds, build your personal record and earn XP with Ranked Golf.</p></div><Link href="/signup?source=tools" className="mt-5 inline-flex shrink-0 rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white transition hover:bg-emerald-900 sm:mt-0">Create a free account →</Link></section>
+      <section className="mt-10"><h2 className="text-2xl font-extrabold">Golf guides</h2><p className="mt-2 text-sm text-slate-600">Understand the numbers and put them to work.</p><div className="mt-4 grid gap-4 sm:grid-cols-2"><Link className="rounded-xl border border-slate-200 bg-white p-5 font-semibold text-emerald-900 hover:border-emerald-600" href="/blog/what-is-a-golf-score-differential">What is a golf score differential? →</Link><Link className="rounded-xl border border-slate-200 bg-white p-5 font-semibold text-emerald-900 hover:border-emerald-600" href="/blog/how-to-break-90-in-golf">How to break 90 in golf →</Link></div></section>
+    </div>
+  </main>;
+}

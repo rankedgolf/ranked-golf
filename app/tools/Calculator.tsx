@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
+import { HandicapIndexTool, ClubDistanceTool, SimulatorRoomTool } from './ExpansionTools';
 import { calculateHandicap, calculateDifferential, planScore, suggestedMix, scoreCategories, type Holes, type ScoreMix, type ToolSlug } from '@/lib/tools/catalog';
 
 const inputClass = 'mt-2 block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100';
@@ -171,5 +172,8 @@ function ScorePlanner() {
 export default function Calculator({ slug }: { slug: ToolSlug }) {
   if (slug==='course-handicap-calculator') return <HandicapCalculator/>;
   if (slug==='score-differential-calculator') return <DifferentialCalculator/>;
+  if (slug==='handicap-index-calculator') return <HandicapIndexTool/>;
+  if (slug==='golf-club-distance-calculator') return <ClubDistanceTool/>;
+  if (slug==='golf-simulator-room-planner') return <SimulatorRoomTool/>;
   return <ScorePlanner/>;
 }

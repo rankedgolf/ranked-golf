@@ -22,3 +22,19 @@ body {
   text-align: center;
   line-height: 40px;
 }
+
+@media print {
+  body:has(#rg-print-chart) :not(:has(#rg-print-chart)):not(#rg-print-chart):not(#rg-print-chart *) {
+    display: none !important;
+  }
+  #rg-print-chart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    visibility: visible;
+    padding: 24px;
+    color: black;
+    print-color-adjust: exact;
+  }
+}

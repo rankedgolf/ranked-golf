@@ -3,15 +3,73 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { golfTools } from '@/lib/tools/catalog';
 import Calculator from '../Calculator';
-export function generateStaticParams(){return golfTools.map(t=>({slug:t.slug}));}
-export const dynamicParams=false;
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const t=golfTools.find(t=>t.slug===slug);if(!t)return {};return {title:`${t.title} | Ranked Golf`,description:t.description,alternates:{canonical:`/tools/${slug}`},openGraph:{title:t.title,description:t.description,url:`/tools/${slug}`,type:'website'}};}
-export default async function ToolPage({params}:{params:Promise<{slug:string}>}) {
- const {slug}=await params;const tool=golfTools.find(t=>t.slug===slug);if(!tool)notFound();
- return <main className="bg-slate-50 text-slate-900"><div className="mx-auto max-w-6xl px-6 py-12 sm:py-20">
- <Link href="/tools" className="text-sm font-semibold text-emerald-800">← All free golf tools</Link>
- <div className="mt-8 grid items-start gap-10 lg:grid-cols-2"><header><p className="text-xs font-bold uppercase tracking-widest text-emerald-800">A smarter next round</p><h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{tool.title}</h1><p className="mt-6 text-lg leading-8 text-slate-600">{tool.intro}</p><p className="mt-5 text-sm text-slate-500">Made for 18-hole rounds. Use the rating and slope for the exact tees you play.</p></header><Calculator slug={tool.slug}/></div>
- <article className="mt-16 max-w-3xl space-y-10 leading-8"><section><h2 className="text-2xl font-bold">How to use this tool</h2><p className="mt-3">{tool.description} Change the inputs to compare your options before your next round. You can calculate as many times as you like without creating an account.</p></section><section><h2 className="text-2xl font-bold">The calculation</h2><p className="mt-3 rounded-xl border bg-white p-5 font-mono text-sm">{tool.formula}</p><p className="mt-4">{tool.example}</p></section><section><h2 className="text-2xl font-bold">{tool.question}</h2><p className="mt-3">{tool.answer}</p>{tool.source&&<p className="mt-3 text-sm">Formula reference: <a className="text-emerald-800 underline" href={tool.source}>USGA handicapping guidance</a>. For official posting, use your authorized handicap service and the applicable Rules of Handicapping. Course Handicap is rounded to a whole number; a differential is shown to one decimal.</p>}</section><section><h2 className="text-2xl font-bold">Turn a number into progress</h2><p className="mt-3">A calculation helps you prepare. A record of your rounds helps you see what is changing. Ranked Golf brings round tracking, rankings and challenges together so your next score has something to build on.</p><Link className="mt-4 inline-block rounded-xl bg-emerald-800 px-6 py-3 font-semibold text-white" href={`/signup?source=${slug}`}>Create my Ranked Golf account</Link><p><Link className="text-emerald-800 underline" href="/how-it-works">See how Ranked Golf works</Link></p></section></article>
- <section className="mt-16"><h2 className="text-2xl font-bold">Plan the rest of your round</h2><div className="mt-5 grid gap-4 sm:grid-cols-2">{golfTools.filter(t=>t.slug!==slug).map(t=><Link key={t.slug} href={`/tools/${t.slug}`} className="rounded-2xl border bg-white p-6 hover:border-emerald-600"><h3 className="font-bold">{t.title} →</h3><p className="mt-2 text-sm text-slate-600">{t.description}</p></Link>)}</div></section>
- </div></main>;
+
+export function generateStaticParams() { return golfTools.map(tool => ({ slug: tool.slug })); }
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = golfTools.find(t => t.slug === slug);
+  if (!tool) return {};
+  return {
+    title: `${tool.title} | Ranked Golf`,
+    description: tool.description,
+    alternates: { canonical: `/tools/${slug}` },
+    openGraph: { title: tool.title, description: tool.description, url: `/tools/${slug}`, type: 'website' },
+  };
+}
+
+export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const tool = golfTools.find(t => t.slug === slug);
+  if (!tool) notFound();
+  const isHandicap = slug === 'course-handicap-calculator';
+  const isDifferential = slug === 'score-differential-calculator';
+  const isPlanner = slug === 'break-90-score-planner';
+  return (
+    <main className="min-h-screen bg-slate-50 pb-16 text-slate-900">
+      <header className="border-b border-emerald-900 bg-emerald-950 text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-9 sm:px-8 sm:pt-12">
+          <Link href="/tools" className="inline-flex text-sm font-semibold text-emerald-200 transition hover:text-white">← All free golf tools</Link>
+          <div className="mt-7 max-w-3xl">
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{tool.title}</h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-emerald-100 sm:text-lg">{tool.intro}</p>
+            <p className="mt-4 text-sm text-emerald-200">Free to use · No account required</p>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto -mt-6 max-w-6xl px-4 sm:px-8">
+        <Calculator slug={tool.slug}/>
+        <article className="mt-12 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+            <section>
+              <h2 className="text-2xl font-extrabold tracking-tight">How to use this calculator</h2>
+              {isPlanner ? <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700"><li>Choose nine or 18 holes, your course par and the score you want to beat.</li><li>Use the suggested plan, or enter your own scoring mix. All unallocated holes are treated as bogeys.</li><li>Check the projected score and how many strokes you can save. Adjust the plan before your next round.</li></ol> : <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700"><li>Choose the length of the round.</li><li>{isHandicap?'Enter your existing Handicap Index.':'Enter your adjusted gross score.'}</li><li>Find the actual Course Rating and Slope Rating for your selected tees on the scorecard or course rating information. {isHandicap?'Enter course par too.':'Enter the published PCC, if known.'}</li><li>Calculate and review the breakdown. You can compare other tees or round conditions by changing your inputs.</li></ol>}
+            </section>
+            <section className="border-t border-slate-100 pt-6">
+              <h2 className="text-xl font-extrabold tracking-tight">The calculation</h2>
+              <p className="mt-3 break-words rounded-xl bg-slate-100 p-4 font-mono text-sm leading-relaxed">{tool.formula}</p>
+              {isHandicap && <p className="mt-3 text-sm leading-relaxed text-slate-600">For nine holes, halve the Handicap Index and round to the nearest tenth; then use the actual nine-hole ratings and par. Playing Handicap applies the competition allowance before rounding the result.</p>}
+              {isDifferential && <p className="mt-3 text-sm leading-relaxed text-slate-600">For the played-nine calculation, use the nine-hole adjusted gross score, nine-hole Course Rating, nine-hole Slope Rating and half the published PCC. The official 18-hole result needs the additional expected-nine value from an authorized system.</p>}
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950"><strong>Worked example</strong><p className="mt-2">{tool.example}</p></div>
+            </section>
+            <section className="border-t border-slate-100 pt-6">
+              <h2 className="text-xl font-extrabold tracking-tight">{tool.question}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-700">{tool.answer}</p>
+              {isHandicap && <p className="mt-4 text-sm leading-relaxed text-slate-600">References: <a className="font-semibold text-emerald-800 underline" href="https://www.usga.org/content/usga/home-page/handicapping/world-handicap-system/world-handicap-system-usga-golf-faqs/faqs---calculate-course-handicap-and-playing-handicap.html">USGA Course and Playing Handicap guidance</a> · <a className="font-semibold text-emerald-800 underline" href={tool.source!}>Nine-hole Course Handicap rule</a>.</p>}
+              {isDifferential && <p className="mt-4 text-sm leading-relaxed text-slate-600">References: <a className="font-semibold text-emerald-800 underline" href={tool.source!}>USGA nine-hole differential rule</a> · <a className="font-semibold text-emerald-800 underline" href="https://www.usga.org/content/usga/home-page/handicapping/world-handicap-system/topics/net-double-bogey.html">Net double bogey guidance</a>.</p>}
+            </section>
+          </div>
+          <aside className="space-y-5">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-extrabold">Keep improving</h2><p className="mt-3 text-sm leading-relaxed text-slate-600">Save the results that matter by logging your real rounds in Ranked Golf. Build a personal record, earn XP and follow your progress over time.</p><Link className="mt-5 inline-flex w-full justify-center rounded-xl bg-emerald-800 px-4 py-3 font-bold text-white transition hover:bg-emerald-900" href={`/signup?source=${slug}`}>Create a free account</Link><Link className="mt-3 block text-center text-sm font-semibold text-emerald-800 underline" href="/how-it-works">See how Ranked Golf works</Link><p className="mt-4 text-xs leading-relaxed text-slate-500">Calculator inputs are not saved to your account.</p></div>
+            {!isHandicap && <Link href={isPlanner?'/blog/how-to-break-90-in-golf':'/blog/what-is-a-golf-score-differential'} className="block rounded-3xl border border-slate-200 bg-white p-6 transition hover:border-emerald-700"><p className="text-sm text-slate-600">Related guide</p><h2 className="mt-2 text-lg font-bold text-emerald-900">{isPlanner?'How to break 90 in golf':'What is a golf score differential?'} →</h2></Link>}
+          </aside>
+        </article>
+        <section className="mt-10">
+          <h2 className="text-2xl font-extrabold tracking-tight">More free golf tools</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">{golfTools.filter(t=>t.slug!==slug).map(t=><Link key={t.slug} href={`/tools/${t.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-emerald-600"><h3 className="font-bold text-emerald-900">{t.title} →</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{t.description}</p></Link>)}</div>
+        </section>
+      </div>
+    </main>
+  );
 }

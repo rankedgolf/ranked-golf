@@ -19,6 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.playrankedgolf.com"),
   title: "Ranked Golf World Rankings",
   description: "Competitive amateur golf rankings platform",
 };

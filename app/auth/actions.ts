@@ -1,5 +1,6 @@
 "use server";
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { awardXP } from "@/lib/campaign/awardXP";
@@ -24,44 +25,29 @@ export async function signUp(formData: FormData): Promise<void> {
     redirect("/signup?error=" + encodeURIComponent(error.message));
   }
 
+  if (!data.session || !data.user) redirect("/login?confirmation=required");
+  const verified = await supabase.auth.getUser();
+  if (verified.error || verified.data.user?.id !== data.user.id || !verified.data.user.email_confirmed_at) redirect("/login");
   if (data.user) {
-   const { count: foundingMemberCount } = await supabase
+   const { count: foundingMemberCount,error: countError } = await supabaseAdmin
   .from("profiles")
-  .select("*", { count: "exact", head: true })
+  .select("id", { count: "exact", head: true })
   .eq("is_founding_member", true)
   .eq("is_test_account", false);
 
+    if(countError || foundingMemberCount===null) redirect("/login?error=profile_setup");
     const isFoundingMember = (foundingMemberCount || 0) < 100;
 
     let referredBy: string | null = null;
 
     if (referralCode) {
-      const { data: referrer } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .eq("referral_code", referralCode)
-        .maybeSingle();
-
-      referredBy = referrer?.user_id || null;
+      const {data: referrer}=await supabaseAdmin.from("profiles").select("user_id").eq("referral_code",referralCode).maybeSingle();
+      referredBy=referrer?.user_id || null;
     }
-
-    if (referralCode) {
-  const { data: referrer } = await supabase
-    .from("profiles")
-    .select("user_id")
-    .eq("referral_code", referralCode)
-    .maybeSingle();
-
-  console.log("Referral code:", referralCode);
-  console.log("Referrer found:", referrer);
-
-  referredBy = referrer?.user_id || null;
-}
-
-    await supabase.from("profiles").insert({
+    const {error: insertError}=await supabaseAdmin.from("profiles").insert({
       user_id: data.user.id,
       display_name: displayName,
-      email,
+      email: verified.data.user.email,
       membership_tier: isFoundingMember ? "pro" : "free",
       is_founding_member: isFoundingMember,
       referred_by: referredBy,
@@ -69,8 +55,9 @@ export async function signUp(formData: FormData): Promise<void> {
       level: 1,
     });
 
+    if (insertError) redirect("/login?error=profile_setup");
    if (referredBy) {
-  const { error: referralInsertError } = await supabase
+  const { error: referralInsertError } = await supabaseAdmin
     .from("referrals")
     .insert({
       referrer_user_id: referredBy,
@@ -79,12 +66,12 @@ export async function signUp(formData: FormData): Promise<void> {
     });
 
   if (!referralInsertError) {
-    await awardXP(supabase, referredBy, 500);
+    await awardXP(supabaseAdmin, referredBy, 500);
   }
 }
 
     if (isFoundingMember) {
-      await supabase.from("user_achievements").insert({
+      await supabaseAdmin.from("user_achievements").insert({
         user_id: data.user.id,
         achievement_key: "founding_member",
       });
@@ -116,10 +103,10 @@ export async function login(formData: FormData): Promise<void> {
   let email = loginIdentifier;
 
   if (!loginIdentifier.includes("@")) {
-    const { data: profile } = await supabase
+    const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("email")
-      .ilike("display_name", loginIdentifier)
+      .ilike("display_name", loginIdentifier.replace(/[\\%_]/g, "\\$&"))
       .maybeSingle();
 
     if (!profile?.email) {

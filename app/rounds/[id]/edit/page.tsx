@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -12,11 +13,7 @@ const {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) {
   redirect("/login");
@@ -25,7 +22,7 @@ if (!currentUser) {
   const roundId = String(formData.get("round_id"));
   const score = Number(formData.get("score"));
 
-  const { data: round } = await supabase
+  const { data: round } = await supabaseAdmin
     .from("rounds")
     .select("*")
     .eq("id", roundId)
@@ -48,7 +45,7 @@ if (round.trust_level >= 2) {
     ).toFixed(2)
   );
 
-  await supabase
+  await supabaseAdmin
     .from("rounds")
     .update({
       score,
@@ -59,9 +56,9 @@ if (round.trust_level >= 2) {
       points,
     })
     .eq("id", roundId)
-    .eq("user_id", currentUser.id);
+    .eq("user_id", currentUser.id).lt("trust_level",2);
 
-  await recalculateRankedGolfIndex(supabase, currentUser.id);
+  await recalculateRankedGolfIndex(supabaseAdmin, currentUser.id);
 
   redirect("/dashboard");
 }
@@ -78,15 +75,11 @@ const {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) redirect("/login");
 
-  const { data: round } = await supabase
+  const { data: round } = await supabaseAdmin
     .from("rounds")
     .select("*")
     .eq("id", id)

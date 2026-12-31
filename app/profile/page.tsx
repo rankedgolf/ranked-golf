@@ -1,3 +1,4 @@
+import { profileFields } from "@/lib/supabase/columns";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,11 +11,7 @@ async function updateProfile(formData: FormData) {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) redirect("/login");
 
@@ -73,11 +70,7 @@ export default async function ProfilePage() {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) {
   redirect("/login");
@@ -85,7 +78,7 @@ if (!currentUser) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select(profileFields)
     .eq("user_id", currentUser.id)
     .single();
 

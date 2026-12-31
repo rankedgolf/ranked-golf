@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { awardXP } from "@/lib/campaign/awardXP";
@@ -14,11 +15,7 @@ async function submitPractice(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -43,7 +40,7 @@ async function submitPractice(formData: FormData) {
 
   const xpReward = Number(task.xp_reward || 0);
 
-  const { error } = await supabase.from("user_practice_logs").insert({
+  const { error } = await supabaseAdmin.from("user_practice_logs").insert({
     user_id: currentUser.id,
     practice_task_key: practiceTaskKey,
     xp_awarded: xpReward,
@@ -57,11 +54,10 @@ async function submitPractice(formData: FormData) {
   }
 
   if (xpReward > 0) {
-    await awardXP(supabase, currentUser.id, xpReward);
+    await awardXP(supabaseAdmin, currentUser.id, xpReward);
   }
 
-  const unlockedAchievements = await checkPracticeAchievements(
-    supabase,
+  const unlockedAchievements = await checkPracticeAchievements(supabaseAdmin,
     currentUser.id
   );
 
@@ -89,11 +85,7 @@ export default async function SubmitPracticePage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 

@@ -1,3 +1,5 @@
+import { roundFields } from "@/lib/supabase/columns";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,13 +12,9 @@ async function getCurrentUser() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  return {
-    supabase,
-    currentUser: user || session?.user || null,
+    return {
+    supabase: supabaseAdmin,
+    currentUser: user || null,
   };
 }
 
@@ -34,7 +32,7 @@ async function approveVerification(formData: FormData) {
   const { data: verification } = await supabase
     .from("round_peer_verifications")
     .select("*")
-    .eq("id", verificationId)
+    .eq("id", verificationId).eq("verification_status","pending")
     .eq("verifier_email", currentUser.email.toLowerCase())
     .single();
 
@@ -42,22 +40,23 @@ async function approveVerification(formData: FormData) {
     redirect("/verify-rounds");
   }
 
-  await supabase
+  const {data: approved} = await supabase
     .from("round_peer_verifications")
     .update({
       verification_status: "approved",
       verified_at: new Date().toISOString(),
     })
-    .eq("id", verificationId)
-    .eq("verifier_email", currentUser.email.toLowerCase());
+    .eq("id", verificationId).eq("verification_status","pending")
+    .eq("verifier_email", currentUser.email.toLowerCase()).select("id").maybeSingle();
+  if (!approved) redirect("/verify-rounds");
 
   const { data: round } = await supabase
     .from("rounds")
-    .select("*")
+    .select(roundFields)
     .eq("id", verification.round_id)
     .single();
 
-  if (round) {
+  if (round && round.user_id !== currentUser.id) {
     const basePoints =
       Math.max(0, 50 - Number(round.score_differential)) / 10;
 
@@ -94,7 +93,7 @@ async function rejectVerification(formData: FormData) {
       verification_status: "rejected",
       verified_at: new Date().toISOString(),
     })
-    .eq("id", verificationId)
+    .eq("id", verificationId).eq("verification_status","pending")
     .eq("verifier_email", currentUser.email.toLowerCase());
 
   redirect("/verify-rounds");

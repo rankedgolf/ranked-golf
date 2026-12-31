@@ -1,3 +1,4 @@
+import { related, roundFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventCountdown from "@/app/components/EventCountdown";
@@ -17,17 +18,17 @@ const { data: activeEvents } = await supabase
 
   const { count: roundCount } = await supabase
     .from("rounds")
-    .select("*", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true });
 
  const { count: playerCount } = await supabase
   .from("profiles")
-  .select("*", { count: "exact", head: true })
+  .select("id", { count: "exact", head: true })
   .eq("is_test_account", false);
 
   const { data: recentRounds } = await supabase
     .from("rounds")
     .select(`
-      *,
+      ${roundFields},
       profiles (
         display_name,
         is_test_account
@@ -38,13 +39,13 @@ const { data: activeEvents } = await supabase
 
    const { count: foundingMemberCount } = await supabase
   .from("profiles")
-  .select("*", { count: "exact", head: true })
+  .select("id", { count: "exact", head: true })
   .eq("is_founding_member", true)
   .eq("is_test_account", false);
 
  const visibleRecentRounds =
   recentRounds
-    ?.filter((round: any) => !round.profiles?.is_test_account)
+    ?.filter((round: any) => !related(round.profiles)?.is_test_account)
     .slice(0, 3) || [];
 
 const foundingSpotsLeft = Math.max(
@@ -309,7 +310,7 @@ const foundingSpotsLeft = Math.max(
               >
                 <p>
                   <strong>
-                    {round.profiles?.display_name ||
+                    {related(round.profiles)?.display_name ||
                       "Player"}
                   </strong>{" "}
                   shot <strong>{round.score}</strong>{" "}

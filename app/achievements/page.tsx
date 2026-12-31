@@ -12,11 +12,7 @@ export default async function AchievementsPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -55,12 +51,12 @@ export default async function AchievementsPage() {
 
   const { count: totalRounds } = await supabase
     .from("rounds")
-    .select("*", { count: "exact", head: true })
+    .select("id", { count: "exact", head: true })
     .eq("user_id", currentUser.id);
 
   const { count: verifiedRounds } = await supabase
     .from("rounds")
-    .select("*", { count: "exact", head: true })
+    .select("id", { count: "exact", head: true })
     .eq("user_id", currentUser.id)
     .gte("trust_level", 2);
 

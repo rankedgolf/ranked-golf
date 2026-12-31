@@ -12,11 +12,7 @@ export async function POST() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    const currentUser = user || session?.user;
+        const currentUser = user;
 
     if (!currentUser?.email) {
       return NextResponse.json(

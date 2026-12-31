@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ if (userError || !user) {
   redirect("/login?next=/admin/events&reason=missing_server_action_user");
 }
 
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")
     .select("is_admin")
     .eq("user_id", user.id)
@@ -33,7 +34,7 @@ if (userError || !user) {
     redirect("/dashboard?error=admin_required");
   }
 
-  return { supabase, currentUser: user };
+  return { supabase:supabaseAdmin, currentUser: user };
 }
 
 async function createEvent(formData: FormData) {

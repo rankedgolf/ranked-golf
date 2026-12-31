@@ -1,3 +1,4 @@
+import { profileFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +12,7 @@ export default async function PlayersPage({
 
   let query = supabase
     .from("profiles")
-    .select("*")
+    .select(profileFields)
     .eq("is_test_account", false)
     .order("display_name", { ascending: true });
 

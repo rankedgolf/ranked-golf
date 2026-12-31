@@ -1,3 +1,5 @@
+import { roundFields } from "@/lib/supabase/columns";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getEventStatus } from "@/lib/events/getEventStatus";
@@ -15,11 +17,7 @@ async function joinEvent(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -38,11 +36,11 @@ async function joinEvent(formData: FormData) {
     .eq("id", eventId)
     .single();
 
-  if (event?.is_cash_event && profile?.membership_tier === "free") {
+  if (!profile || !event || (event.is_cash_event && !["pro","competitive"].includes(profile.membership_tier))) {
     redirect(`/events/${slug}?error=membership_required`);
   }
 
-  const { error } = await supabase.from("event_registrations").insert({
+  const { error } = await supabaseAdmin.from("event_registrations").insert({
     event_id: eventId,
     user_id: currentUser.id,
     profile_id: profile?.id,
@@ -53,7 +51,7 @@ async function joinEvent(formData: FormData) {
     redirect(`/events/${slug}`);
   }
 
-  await processEventChallenges(supabase, currentUser.id);
+  await processEventChallenges(supabaseAdmin, currentUser.id);
 
   redirect(`/events/${slug}`);
 }
@@ -89,11 +87,7 @@ export default async function EventPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   let existingRegistration = null;
 
@@ -122,7 +116,7 @@ export default async function EventPage({
   let eventRoundsQuery = supabase
     .from("rounds")
     .select(`
-      *,
+      ${roundFields},
       profiles (
         display_name,
         profile_photo_url

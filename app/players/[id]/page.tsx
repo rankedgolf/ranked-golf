@@ -1,3 +1,4 @@
+import { roundFields, profileFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import FollowButton from "./components/FollowButton";
@@ -28,7 +29,7 @@ export default async function PlayerProfilePage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select(profileFields)
     .eq("is_test_account", false)
     .eq("user_id", id)
     .single();
@@ -55,7 +56,7 @@ export default async function PlayerProfilePage({
   const { data: rounds } = await supabase
     .from("rounds")
     .select(`
-      *,
+      ${roundFields},
       courses (
         city,
         state

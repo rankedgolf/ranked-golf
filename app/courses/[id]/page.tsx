@@ -1,3 +1,4 @@
+import { related, roundFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export default async function CoursePage({
   const { data: rounds } = await supabase
     .from("rounds")
     .select(`
-      *,
+      ${roundFields},
       profiles (
         display_name,
         profile_photo_url
@@ -86,9 +87,9 @@ export default async function CoursePage({
           acc.push({
             user_id: round.user_id,
             display_name:
-              round.profiles?.display_name || "Unknown Player",
+              related(round.profiles)?.display_name || "Unknown Player",
             profile_photo_url:
-              round.profiles?.profile_photo_url || null,
+              related(round.profiles)?.profile_photo_url || null,
             rounds: 1,
             points: Number(round.points || 0),
             best_score: Number(round.score),
@@ -160,7 +161,7 @@ export default async function CoursePage({
           </p>
 
           <p className="mt-1 text-sm text-gray-600">
-            {bestRound?.profiles?.display_name ||
+            {related(bestRound?.profiles)?.display_name ||
               "No rounds yet"}
           </p>
         </div>
@@ -216,7 +217,7 @@ export default async function CoursePage({
                       href={`/players/${round.user_id}`}
                       className="font-semibold underline"
                     >
-                      {round.profiles?.display_name ||
+                      {related(round.profiles)?.display_name ||
                         "Player"}
                     </Link>
                   </td>

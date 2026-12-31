@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
@@ -27,11 +28,7 @@ async function submitRound(formData: FormData) {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) redirect("/login");
 
@@ -99,7 +96,7 @@ if (
       redirect("/submit-round?error=partner_required");
     }
 
-    if (event.requires_proof && !proofFile) {
+    if (event.requires_proof && !proofFile?.size) {
       redirect("/submit-round?error=proof_required");
     }
   }
@@ -135,7 +132,7 @@ if (
   )
     .split(",")
     .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
+    .filter(email=>email && email!==currentUser.email?.toLowerCase());
 
   const { data: selectedCourse } = await supabase
     .from("courses")
@@ -188,26 +185,24 @@ if (!teeBox || !courseRating || !slopeRating || !par) {
     .eq("is_active", true)
     .single();
 
+  if (!profile || !selectedCourse || ![9,18].includes(holes) || !Number.isInteger(score) || score < holes || !Number.isFinite(scoreDifferential) || slopeRating <= 0 ||
+    [pars,birdies,eagles,holeInOnes,tripleBogeys].some(n=>!Number.isInteger(n)||n<0||n>holes) || pars+birdies+eagles>holes) redirect("/submit-round?error=missing_round_details");
   let proofUrl: string | null = null;
 
   if (proofFile && proofFile.size > 0) {
-    const fileExt = proofFile.name.split(".").pop();
-    const filePath = `${currentUser.id}/${Date.now()}.${fileExt}`;
+    const fileExt = proofFile.name.split(".").pop() || "img";
+    if(!/^[a-z0-9]{1,10}$/i.test(fileExt) || !proofFile.type.startsWith("image/")) redirect("/submit-round?error=proof_required");
+    const filePath = `${currentUser.id}/${crypto.randomUUID()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from("round-proofs")
       .upload(filePath, proofFile);
 
-    if (!uploadError) {
-      const { data: publicUrlData } = supabase.storage
-        .from("round-proofs")
-        .getPublicUrl(filePath);
-
-      proofUrl = publicUrlData.publicUrl;
-    }
+    if (uploadError) redirect("/submit-round?error=proof_required");
+    proofUrl = filePath;
   }
 
-  const { data: insertedRound, error: insertError } = await supabase
+  const { data: insertedRound, error: insertError } = await supabaseAdmin
     .from("rounds")
     .insert({
       user_id: currentUser.id,
@@ -274,15 +269,14 @@ points: Number(
   redirect("/submit-round?error=submit_failed");
 }
 
-  await awardXP(supabase, currentUser.id, 100);
+  await awardXP(supabaseAdmin, currentUser.id, 100);
 
-  await completeMission(
-  supabase,
+  await completeMission(supabaseAdmin,
   currentUser.id,
   "submit_round_daily"
 );
 
-await processRoundChallenges(supabase, currentUser.id, {
+await processRoundChallenges(supabaseAdmin, currentUser.id, {
   score: Number(score),
   course_id: courseId,
 });
@@ -294,11 +288,10 @@ await processRoundChallenges(supabase, currentUser.id, {
     holeInOnes * 10000;
 
   if (scoringXP > 0) {
-    await awardXP(supabase, currentUser.id, scoringXP);
+    await awardXP(supabaseAdmin, currentUser.id, scoringXP);
   }
 
-  const unlockedAchievements = await checkRoundAchievements(
-    supabase,
+  const unlockedAchievements = await checkRoundAchievements(supabaseAdmin,
     currentUser.id
   );
 
@@ -310,12 +303,12 @@ await processRoundChallenges(supabase, currentUser.id, {
       verifier_email: email,
     }));
 
-    await supabase
+    await supabaseAdmin
       .from("round_peer_verifications")
       .insert(verificationRows);
   }
 
-  await recalculateRankedGolfIndex(supabase, currentUser.id);
+  await recalculateRankedGolfIndex(supabaseAdmin, currentUser.id);
 
 redirect(
   `/submit-round?success=true&points=${insertedRound?.points || 0}&xp=${

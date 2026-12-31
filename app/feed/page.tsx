@@ -1,3 +1,5 @@
+import { related, roundFields } from "@/lib/supabase/columns";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -20,11 +22,7 @@ export default async function FeedPage({
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) redirect("/login");
 
@@ -75,7 +73,7 @@ if (currentUser) {
 let query = supabase
   .from("rounds")
   .select(`
-    *,
+    ${roundFields},
    profiles (
   display_name,
   username,
@@ -145,7 +143,7 @@ if (roundsError) {
 }
 
 const visibleRounds =
-  rounds?.filter((round: any) => !round.profiles?.is_test_account) || [];
+  rounds?.filter((round: any) => !related(round.profiles)?.is_test_account) || [];
 
   async function toggleRoundLike(formData: FormData) {
   "use server";
@@ -156,11 +154,7 @@ const visibleRounds =
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -205,7 +199,7 @@ const visibleRounds =
       .eq("user_id", currentUser.id)
       .single();
 
-    await supabase.from("notifications").insert({
+    await supabaseAdmin.from("notifications").insert({
       user_id: roundOwner.user_id,
       actor_user_id: currentUser.id,
       type: "props",
@@ -228,11 +222,7 @@ async function addRoundComment(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -268,7 +258,7 @@ if (roundOwner && roundOwner.user_id !== currentUser.id) {
     .eq("user_id", currentUser.id)
     .single();
 
-  await supabase.from("notifications").insert({
+  await supabaseAdmin.from("notifications").insert({
     user_id: roundOwner.user_id,
     actor_user_id: currentUser.id,
     type: "comment",
@@ -290,11 +280,7 @@ async function deleteRoundComment(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -329,7 +315,7 @@ async function deleteRoundComment(formData: FormData) {
       <div className="space-y-4">
         {visibleRounds.map((round) => {
   const levelInfo = getLevelTitle(
-    Number(round.profiles?.level || 1)
+    Number(related(round.profiles)?.level || 1)
   );
 
   return (
@@ -342,33 +328,33 @@ async function deleteRoundComment(formData: FormData) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
 <Link
-  href={`/players/${round.profiles?.username || round.user_id}`}
+  href={`/players/${related(round.profiles)?.username || round.user_id}`}
   className="flex items-center gap-2 font-bold underline"
 >
-  {round.profiles?.profile_photo_url ? (
+  {related(round.profiles)?.profile_photo_url ? (
     <img
-      src={round.profiles.profile_photo_url}
-      alt={round.profiles?.display_name || "Player"}
+      src={related(round.profiles)?.profile_photo_url}
+      alt={related(round.profiles)?.display_name || "Player"}
       className="h-8 w-8 rounded-full object-cover"
     />
   ) : (
     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-500">
-      {(round.profiles?.display_name || "P").charAt(0)}
+      {(related(round.profiles)?.display_name || "P").charAt(0)}
     </div>
   )}
 
-  {round.profiles?.display_name || "Player"}
+  {related(round.profiles)?.display_name || "Player"}
 </Link>
 
 <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700">
-  {levelInfo.emblem} L{round.profiles?.level || 1}
+  {levelInfo.emblem} L{related(round.profiles)?.level || 1}
 </span>
 
-{round.profiles?.membership_tier === "competitive" ? (
+{related(round.profiles)?.membership_tier === "competitive" ? (
   <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
     COMP
   </span>
-) : round.profiles?.membership_tier === "pro" ? (
+) : related(round.profiles)?.membership_tier === "pro" ? (
   <span className="rounded-full bg-black px-2 py-1 text-xs font-semibold text-white">
     PRO
   </span>
@@ -432,7 +418,7 @@ async function deleteRoundComment(formData: FormData) {
                 <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-500">
                   <p>
                     <strong>Season:</strong>{" "}
-                    {round.seasons?.name || "All-Time"}
+                    {related(round.seasons)?.name || "All-Time"}
                   </p>
 
                   <p>
@@ -446,10 +432,10 @@ async function deleteRoundComment(formData: FormData) {
                   </p>
                 )}
 
-                {round.proof_url && (
+                {round.user_id === currentUser.id && round.verification_method === "proof_upload" && (
                   <div className="mt-4">
                     <a
-                      href={round.proof_url}
+                      href={"/api/round-proof?id="+round.id}
                       target="_blank"
                       className="text-sm font-semibold underline"
                     >

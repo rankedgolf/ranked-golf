@@ -1,3 +1,5 @@
+import { related, roundFields, profileFields } from "@/lib/supabase/columns";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -19,11 +21,7 @@ async function deleteRound(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -33,7 +31,7 @@ async function deleteRound(formData: FormData) {
 
   const { data: round } = await supabase
     .from("rounds")
-    .select("*")
+    .select(roundFields)
     .eq("id", roundId)
     .eq("user_id", currentUserId)
     .single();
@@ -75,11 +73,7 @@ searchParams: Promise<{
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 
@@ -88,7 +82,7 @@ searchParams: Promise<{
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select(profileFields)
     .eq("user_id", currentUserId)
     .single();
 
@@ -103,10 +97,10 @@ searchParams: Promise<{
       (p) => p.id === profile?.id
     ) ?? -1) + 1;
 
-  const { data: rounds } = await supabase
+  const { data: rounds } = await supabaseAdmin
     .from("rounds")
     .select(`
-      *,
+      ${roundFields},proof_url,
       seasons (
         name
       ),
@@ -299,7 +293,7 @@ const inviteLink = `${process.env.NEXT_PUBLIC_SITE_URL}/signup?ref=${profile?.us
     .eq("user_id", currentUserId)
     .order("created_at", { ascending: false });
 
-  const { data: pendingVerifications } = await supabase
+  const { data: pendingVerifications } = await supabaseAdmin
     .from("round_peer_verifications")
     .select("*")
     .eq("verifier_email", currentUserEmail.toLowerCase())
@@ -907,7 +901,7 @@ profile?.membership_tier === "competitive" ? (
                   </td>
 
                   <td className="p-3">
-                    {round.seasons?.name ||
+                    {related(round.seasons)?.name ||
                       "All-Time"}
                   </td>
 
@@ -970,10 +964,10 @@ profile?.membership_tier === "competitive" ? (
                   <td className="p-3">
                     {round.events ? (
                       <Link
-                        href={`/events/${round.events.slug}`}
+                        href={`/events/${related(round.events)?.slug}`}
                         className="font-semibold underline"
                       >
-                        {round.events.title}
+                        {related(round.events)?.title}
                       </Link>
                     ) : (
                       "--"
@@ -982,6 +976,7 @@ profile?.membership_tier === "competitive" ? (
 
                   <td className="p-3">
 <div className="flex items-center gap-2">
+  {round.proof_url && <a href={"/api/round-proof?id="+round.id} className="text-xs underline">My proof</a>}
   {round.trust_level < 2 ? (
     <Link
       href={`/rounds/${round.id}/edit`}

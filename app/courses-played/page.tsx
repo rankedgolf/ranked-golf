@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import Link from "next/link";
 import MapClient from "./MapClient";
 import { redirect } from "next/navigation";
@@ -49,7 +50,7 @@ async function getOrCreateCoordinates(
   const latitude = Number(results[0].lat);
   const longitude = Number(results[0].lon);
 
-  const { data: inserted, error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabaseAdmin
     .from("location_coordinates")
     .insert({
       city: normalizedCity,
@@ -77,11 +78,7 @@ export default async function CoursesPlayedPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) redirect("/login");
 

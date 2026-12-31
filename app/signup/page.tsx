@@ -13,7 +13,7 @@ export default async function SignupPage({
 
 const { count: foundingMemberCount } = await supabase
   .from("profiles")
-  .select("*", { count: "exact", head: true })
+  .select("id", { count: "exact", head: true })
   .eq("is_founding_member", true)
   .eq("is_test_account", false);
 

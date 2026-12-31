@@ -11,11 +11,7 @@ const {
   data: { user },
 } = await supabase.auth.getUser();
 
-const {
-  data: { session },
-} = await supabase.auth.getSession();
-
-const currentUser = user || session?.user;
+const currentUser = user;
 
 if (!currentUser) redirect("/login");
 

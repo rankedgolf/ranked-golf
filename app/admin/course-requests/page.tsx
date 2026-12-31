@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,17 +9,13 @@ async function requireAdmin() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const currentUser = user || session?.user;
+    const currentUser = user;
 
   if (!currentUser) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const { data: profile } = await supabaseAdmin
     .from("profiles")
     .select("is_admin")
     .eq("user_id", currentUser.id)
@@ -28,7 +25,7 @@ async function requireAdmin() {
     redirect("/dashboard");
   }
 
-  return { supabase, currentUser };
+  return { supabase:supabaseAdmin, currentUser };
 }
 
 async function approveCourseRequest(formData: FormData) {

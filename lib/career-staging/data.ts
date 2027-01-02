@@ -150,7 +150,7 @@ async function loadTraining(db:Awaited<ReturnType<typeof createClient>>,ownerId:
  return buildTraining(sessions,daily,today,pro);
 }
 export async function loadStagingData(db:Awaited<ReturnType<typeof createClient>>,ownerId:string,today:string,reviewer=false) {
-  const [history,catalogData,prefs,receipts,setupRow,profileRow,simSettlement,showcase,legacyRow,founderGrantRow]=await Promise.all([
+  const [history,catalogData,prefs,receipts,setupRow,profileRow,simSettlement,showcase,legacyRow,founderGrantRow,paidRow]=await Promise.all([
     loadStagingRounds(db,ownerId),
     loadCatalog(db,ownerId,reviewer),
     db.from("rg_release_staging_preferences").select("featured_keys,read_notice_keys").eq("user_id",ownerId).maybeSingle(),
@@ -161,6 +161,9 @@ export async function loadStagingData(db:Awaited<ReturnType<typeof createClient>
     db.from("rg_release_season_showcase").select("selected_key").eq("user_id",ownerId).maybeSingle(),
     db.from("rg_release_legacy_baselines").select("version,legacy_xp,pioneer_xp,snapshot,imported_at").eq("user_id",ownerId).maybeSingle(),
     db.from("rg_release_founder_grants").select("grant_key,starts_on,ends_before").eq("user_id",ownerId).maybeSingle(),
+    // Only a settled active period qualifies. Never infer billing from a Pro grant.
+    db.from("rg_release_paid_subscriptions").select("status,valid_until").eq("user_id",ownerId)
+      .in("status",["active","past_due","paused","unpaid","trialing"]),
   ]);
   if(founderGrantRow.error||legacyRow.error||prefs.error||setupRow.error||profileRow.error||showcase.error||!profileRow.data) throw new Error("Staging data unavailable");
   const simRounds=simSettlement.cards;
@@ -197,6 +200,9 @@ export async function loadStagingData(db:Awaited<ReturnType<typeof createClient>
     const proofs=await db.rpc("rg_archive_my_proofs").select("round_id");
     legacy.proofIds=Array.isArray(proofs.data)?proofs.data.map(row=>row.round_id):[];
   }
-  return {rounds,legacy,founderGrant,...catalogData,catalog:{...catalogData.catalog,teeDetails,played:Object.fromEntries(teeIds)},simulatorProgression,starterJourney,momentum,roadToSpring,seasonPass,competition,training,simulator:simulatorHistory(simRounds),setup, preferences:(prefs.data??{featured_keys:[],read_notice_keys:[]}) as StagingPreferences,
+  const subscriptions = paidRow.error ? [] : paidRow.data ?? [];
+  const hasPaidSubscription = subscriptions.some(s=>s.status==="active" && Date.parse(s.valid_until)>Date.now());
+  const needsBillingAccess = subscriptions.some(s=>s.status!=="active");
+  return {rounds,legacy,founderGrant,hasPaidSubscription,needsBillingAccess,...catalogData,catalog:{...catalogData.catalog,teeDetails,played:Object.fromEntries(teeIds)},simulatorProgression,starterJourney,momentum,roadToSpring,seasonPass,competition,training,simulator:simulatorHistory(simRounds),setup, preferences:(prefs.data??{featured_keys:[],read_notice_keys:[]}) as StagingPreferences,
     career,economy,engagement,rewardSummary,membership};
 }

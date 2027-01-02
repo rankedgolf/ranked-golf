@@ -2,7 +2,19 @@ import {useRef,useState} from "react";
 import type { MembershipProgress } from "@/lib/career-staging/progression";
 import { CAREER_PRO_PRICE, FREE_FEATURES, PRO_FEATURES, PLAN_FAIRNESS } from "@/lib/career-preview/membership-offering";
 
-export function CareerPlanHub({membership,started,billingEnabled=false,billingNotice}:{membership:MembershipProgress;started:boolean;billingEnabled?:boolean;billingNotice?:string|null}) {
+import { founderGrantStatus, type FounderGrant } from "@/lib/career-staging/founder-grant";
+
+type MembershipAccess = { founderGrant?: FounderGrant | null; founderToday?: string; hasPaidSubscription: boolean; needsBillingAccess?: boolean };
+const founderMessage = "Complimentary Pro through March 31, 2027 (Eastern time).";
+
+function planDisplay(access: MembershipAccess, pro: boolean) {
+  const founder = !!access.founderGrant && !!access.founderToday &&
+    founderGrantStatus(access.founderGrant, access.founderToday) === "active";
+  const paid = access.hasPaidSubscription;
+  return { founder, paid, showPrice: paid || (!founder && !pro) };
+}
+
+export function CareerPlanHub({membership,access,started,billingEnabled=false,billingNotice}:{access:MembershipAccess;membership:MembershipProgress;started:boolean;billingEnabled?:boolean;billingNotice?:string|null}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const lock=useRef(false);
@@ -19,35 +31,39 @@ export function CareerPlanHub({membership,started,billingEnabled=false,billingNo
     }catch(e){setError(e instanceof Error?e.message:"Billing unavailable.");lock.current=false;setBusy(false);}
   }
   const pro=membership.plan==="pro";
+  const { founder, paid, showPrice } = planDisplay(access,pro);
   return <section id="career-membership" aria-label="Compare Career plans">
     <div className="rg-membership-hero">
       <div>
-        <p className="rg-kicker">Your golf career. Your way.</p>
-        <h2>{pro?"Make the most of Career Pro":"Play for free. Improve with Pro."}</h2>
-        <p>{pro?"Your premium quests, insights and reward tracks are unlocked. Choose your next improvement goal.":"Track every round, practice and personal breakthrough free. Pro gives you the insights and challenges to make your next golf day more purposeful."}</p>
+        <p className="rg-kicker">{founder?"Founding Member":"Your golf career. Your way."}</p>
+        <h2>{founder?"Complimentary Pro through March 31, 2027":pro?"Make the most of Career Pro":"Play for free. Improve with Pro."}</h2>
+        <p>{founder
+          ? paid ? "Your founder benefit ends March 31, Eastern time. Your paid subscription is separate."
+            : "Your founder benefit ends March 31, Eastern time. It won’t renew automatically or start a paid subscription."
+          : pro?"Your premium quests, insights and reward tracks are unlocked. Choose your next improvement goal.":"Track every round, practice and personal breakthrough free. Pro gives you the insights and challenges to make your next golf day more purposeful."}</p>
         <span className="rg-plan-badge rg-plan-pro">{pro?"PRO · ACTIVE":"YOUR PLAN · FREE"}</span>
       </div>
-      <div className="rg-membership-price"><strong>{CAREER_PRO_PRICE}</strong><span> / month</span><p>{billingEnabled?"Renews monthly · plus applicable tax":"Planned membership price · plus applicable tax"}</p></div>
+      {showPrice&&<div className="rg-membership-price"><strong>{CAREER_PRO_PRICE}</strong><span> / month</span><p>{billingEnabled?"Renews monthly · plus applicable tax":"Planned membership price · plus applicable tax"}</p></div>}
     </div>
-    {billingEnabled&&billingNotice==="success"&&<p role="status" className="rg-stat-card mt-4">{pro?"Pro is active. Your coaching and premium rewards are unlocked.":"Waiting for Stripe to confirm payment. Reload to check your membership."}</p>}
-    {billingEnabled&&billingNotice==="cancelled"&&<p role="status" className="rg-stat-card mt-4">Checkout canceled. Your Free progress is unchanged.</p>}
+    {showPrice&&billingEnabled&&billingNotice==="success"&&<p role="status" className="rg-stat-card mt-4">{pro?"Pro is active. Your coaching and premium rewards are unlocked.":"Waiting for Stripe to confirm payment. Reload to check your membership."}</p>}
+    {showPrice&&billingEnabled&&billingNotice==="cancelled"&&<p role="status" className="rg-stat-card mt-4">Checkout canceled. Your Free progress is unchanged.</p>}
     {error&&<p role="alert" className="rg-stat-card mt-4 text-red-800">{error}</p>}
     <div className="rg-membership-grid" aria-label="Membership features">
       <article className="rg-stat-card rg-membership-card">
         <div className="rg-membership-card-title"><h3>Career Free</h3>{!pro&&<span className="rg-plan-badge">CURRENT PLAN</span>}</div>
-        <p className="rg-membership-card-price">$0 <span>/ month</span></p>
+        {showPrice&&<p className="rg-membership-card-price">$0 <span>/ month</span></p>}
         <p className="rg-muted text-sm">Everything you need to build a golf career.</p>
         <ul>{FREE_FEATURES.map(feature=><li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
         <a className="rg-outline-button" href={started?"#career-heading":"#career-setup"}>{pro?"Back to your career":started?"Continue with Free":"Start your free career"} ↗</a>
       </article>
       <article className="rg-stat-card rg-membership-card rg-membership-premium">
         <div className="rg-membership-card-title"><h3>Career Pro</h3><span className="rg-plan-badge rg-plan-pro">{pro?"CURRENT PLAN":"PRO"}</span></div>
-        <p className="rg-membership-card-price">{CAREER_PRO_PRICE} <span>/ month + applicable tax{billingEnabled?" · recurring":" · planned"}</span></p>
+        {showPrice?<p className="rg-membership-card-price">{CAREER_PRO_PRICE} <span>/ month + applicable tax{billingEnabled?" · recurring":" · planned"}</span></p>:<p className="text-sm font-bold">{founder?"Included with founding membership":"Pro access included"}</p>}
         <p className="rg-muted text-sm">A personalized improvement plan and more goals to chase.</p>
         <ul>{PRO_FEATURES.map(feature=><li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
-        {pro?<a className="rg-primary-button" href="#pro-coach-quests">Open my coaching quests ↗</a>:billingEnabled?<button type="button" className="rg-primary-button" disabled={busy} onClick={()=>void openBilling("checkout")}>{busy?"Opening Stripe…":"Subscribe to Pro · $5.99/mo + tax ↗"}</button>:<span>Checkout unavailable</span>}
-        <p className="text-xs rg-muted">{billingEnabled?"Renews monthly until canceled. Applicable taxes are calculated at checkout and on renewals. Cancel anytime using Stripe's subscription portal. Founding and manual access are independent of billing.":pro?"Your membership is active.":"Checkout is currently unavailable."}</p>
-        {billingEnabled&&<button type="button" className="rg-outline-button" disabled={busy} onClick={()=>void openBilling("portal")}>Manage subscription ↗</button>}
+        {pro||founder?<a className="rg-primary-button" href="#pro-coach-quests">Open my coaching quests ↗</a>:billingEnabled?<button type="button" className="rg-primary-button" disabled={busy} onClick={()=>void openBilling("checkout")}>{busy?"Opening Stripe…":"Subscribe to Pro · $5.99/mo + tax ↗"}</button>:<span>Checkout unavailable</span>}
+        {showPrice&&<p className="text-xs rg-muted">{billingEnabled?"Renews monthly until canceled. Applicable taxes are calculated at checkout and on renewals. Cancel anytime using Stripe's subscription portal. Founding and manual access are independent of billing.":pro?"Your membership is active.":"Checkout is currently unavailable."}</p>}
+        {(paid||(!founder&&access.needsBillingAccess))&&billingEnabled&&<button type="button" className="rg-outline-button" disabled={busy} onClick={()=>void openBilling("portal")}>Manage subscription ↗</button>}
       </article>
     </div>
     <h2 className="rg-membership-heading">What Pro helps you do</h2>
@@ -64,8 +80,9 @@ export function CareerPlanHub({membership,started,billingEnabled=false,billingNo
 
 const value = (n: number | null) => n === null ? "—" : n.toFixed(1);
 
-export function CareerMembershipCard({ membership,billingEnabled=false }: { membership: MembershipProgress;billingEnabled?:boolean }) {
+export function CareerMembershipCard({ membership,access,billingEnabled=false }: { access:MembershipAccess;membership: MembershipProgress;billingEnabled?:boolean }) {
   const pro = membership.plan === "pro";
+  const { founder, paid } = planDisplay(access,pro);
   return <section className="rg-stat-card" aria-label="Career membership">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -76,10 +93,11 @@ export function CareerMembershipCard({ membership,billingEnabled=false }: { memb
         {pro?"PRO · ACTIVE":"FREE"}
       </span>
     </div>
+    {founder&&<p className="mt-3 text-sm font-bold">{founderMessage}</p>}
     <p className="mt-3 text-sm leading-6 rg-muted">{pro?"Your personalized coaching quests, Pro challenges, collectible crests, premium seasonal rewards, detailed rating analytics and matching-setup drill insights are unlocked.":"Log unlimited rounds and training sessions within the daily credit limits, develop your rating, earn XP, unlock core achievements and complete regular challenges for free."}</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <a href="#career-membership" className="rg-outline-button">{pro?"View membership":billingEnabled?"Compare plans · $5.99/mo":"Compare plans · $5.99/mo planned"} ↗</a>
-      <span className="text-xs text-slate-500">{billingEnabled?"Monthly billing":"Checkout unavailable"}</span>
+      {paid&&billingEnabled&&<span className="text-xs text-slate-500">Monthly billing</span>}
     </div>
   </section>;
 }

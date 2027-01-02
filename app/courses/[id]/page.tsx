@@ -1,4 +1,3 @@
-import { related, roundFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +12,7 @@ export default async function CoursePage({
 
   const { data: course } = await supabase
     .from("courses")
-    .select("*")
+    .select("id,name,city,state,country,par,course_rating,slope_rating")
     .eq("id", id)
     .single();
 
@@ -24,7 +23,7 @@ export default async function CoursePage({
   const { data: rounds } = await supabase
     .from("rounds")
     .select(`
-      ${roundFields},
+      id,user_id,score,score_differential,points,trust_level,
       profiles (
         display_name,
         profile_photo_url
@@ -33,7 +32,7 @@ export default async function CoursePage({
     .eq("course_id", course.id)
     .order("played_at", { ascending: false });
 
-  const topRounds = [...(rounds || [])]
+  const topRounds = (rounds || []).map(round=>({...round,profiles:Array.isArray(round.profiles)?round.profiles[0]:round.profiles}))
     .sort(
       (a: any, b: any) =>
         Number(a.score_differential) - Number(b.score_differential)
@@ -87,9 +86,9 @@ export default async function CoursePage({
           acc.push({
             user_id: round.user_id,
             display_name:
-              related(round.profiles)?.display_name || "Unknown Player",
+              round.profiles?.display_name || "Unknown Player",
             profile_photo_url:
-              related(round.profiles)?.profile_photo_url || null,
+              round.profiles?.profile_photo_url || null,
             rounds: 1,
             points: Number(round.points || 0),
             best_score: Number(round.score),
@@ -161,7 +160,7 @@ export default async function CoursePage({
           </p>
 
           <p className="mt-1 text-sm text-gray-600">
-            {related(bestRound?.profiles)?.display_name ||
+            {bestRound?.profiles?.display_name ||
               "No rounds yet"}
           </p>
         </div>
@@ -217,7 +216,7 @@ export default async function CoursePage({
                       href={`/players/${round.user_id}`}
                       className="font-semibold underline"
                     >
-                      {related(round.profiles)?.display_name ||
+                      {round.profiles?.display_name ||
                         "Player"}
                     </Link>
                   </td>

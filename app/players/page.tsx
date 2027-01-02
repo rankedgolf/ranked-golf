@@ -1,4 +1,3 @@
-import { profileFields } from "@/lib/supabase/columns";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +11,7 @@ export default async function PlayersPage({
 
   let query = supabase
     .from("profiles")
-    .select(profileFields)
+    .select("id,user_id,username,display_name,profile_photo_url,city,state,division,ranked_golf_index")
     .eq("is_test_account", false)
     .order("display_name", { ascending: true });
 
@@ -61,7 +60,7 @@ export default async function PlayersPage({
           {players?.map((player) => (
             <Link
               key={player.id}
-              href={`/players/${player.username || player.user_id}`}
+              href={`/players/${player.user_id}`}
               className="rounded-xl border p-5 transition hover:bg-gray-50"
             >
               <div className="flex items-center gap-4">

@@ -7,8 +7,8 @@ import { listPublicArticles } from "@/lib/articles/sanity";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = ["", "/tools", "/blog", "/how-it-works", "/ranking-system",
-    "/leaderboard", "/xp-leaderboard", "/xp-rules", "/events", "/courses", "/players", "/pricing",
+  const paths = ["/career/launch", "/tools", "/blog",
+    "/leaderboard", "/xp-leaderboard", "/events", "/courses", "/players",
     ...golfTools.map(tool => `/tools/${tool.slug}`)];
   const articles = await listPublicArticles().catch((error: unknown) => {
     console.error("Ranked Golf sitemap: editorial CMS unavailable", error);

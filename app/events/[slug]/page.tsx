@@ -1,60 +1,11 @@
-import { roundFields } from "@/lib/supabase/columns";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
 import { getEventStatus } from "@/lib/events/getEventStatus";
 import { processEventChallenges } from "@/lib/campaign/processEventChallenges";
 import EventCountdown from "@/app/components/EventCountdown";
 
 export const dynamic = "force-dynamic";
-
-async function joinEvent(formData: FormData) {
-  "use server";
-
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-    const currentUser = user;
-
-  if (!currentUser) redirect("/login");
-
-  const eventId = String(formData.get("event_id"));
-  const slug = String(formData.get("slug"));
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, membership_tier")
-    .eq("user_id", currentUser.id)
-    .single();
-
-  const { data: event } = await supabase
-    .from("events")
-    .select("*")
-    .eq("id", eventId)
-    .single();
-
-  if (!profile || !event || (event.is_cash_event && !["pro","competitive"].includes(profile.membership_tier))) {
-    redirect(`/events/${slug}?error=membership_required`);
-  }
-
-  const { error } = await supabaseAdmin.from("event_registrations").insert({
-    event_id: eventId,
-    user_id: currentUser.id,
-    profile_id: profile?.id,
-  });
-
-  if (error) {
-    console.error("Event registration error:", error);
-    redirect(`/events/${slug}`);
-  }
-
-  await processEventChallenges(supabaseAdmin, currentUser.id);
-
-  redirect(`/events/${slug}`);
-}
 
 export default async function EventPage({
   params,
@@ -63,6 +14,7 @@ export default async function EventPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ error?: string; holes?: string }>;
 }) {
+  const archive=careerArchiveRehearsalEnabled();
   const pageParams = await searchParams;
   const { slug } = await params;
 
@@ -87,7 +39,7 @@ export default async function EventPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-    const currentUser = user;
+  const currentUser = user;
 
   let existingRegistration = null;
 
@@ -105,7 +57,7 @@ export default async function EventPage({
   const { data: registrations } = await supabase
     .from("event_registrations")
     .select(`
-      *,
+      id,user_id,event_id,registration_status,created_at,
       profiles (
         display_name
       )
@@ -116,7 +68,7 @@ export default async function EventPage({
   let eventRoundsQuery = supabase
     .from("rounds")
     .select(`
-      ${roundFields},
+      id,user_id,score,holes,points,trust_level,score_differential,
       profiles (
         display_name,
         profile_photo_url
@@ -167,7 +119,7 @@ export default async function EventPage({
             <h1 className="mt-3 text-4xl font-bold">{event.title}</h1>
           </div>
 
-          {event?.end_date && (
+          {!archive && event?.end_date && (
             <div className="w-full max-w-sm">
               <EventCountdown endDate={event.end_date} />
             </div>
@@ -188,7 +140,7 @@ export default async function EventPage({
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusClass}`}
                 >
-                  {status}
+                  {archive?"Archived":status}
                 </span>
               );
             })()}
@@ -261,7 +213,7 @@ export default async function EventPage({
         </div>
 
         <div className="mt-6">
-          {existingRegistration ? (
+          {archive ? <div className="rounded-xl border bg-gray-50 p-5 text-gray-700">This historical event is read-only. New activity belongs in Career Mode.</div> : existingRegistration ? (
             <div className="rounded-xl border bg-green-50 p-5 text-green-800">
               <p className="text-lg font-semibold">You're officially in the field.</p>
 
@@ -288,14 +240,7 @@ export default async function EventPage({
               </p>
             </div>
           ) : (
-            <form action={joinEvent}>
-              <input type="hidden" name="event_id" value={event.id} />
-              <input type="hidden" name="slug" value={event.slug} />
-
-              <button className="rounded bg-black px-5 py-3 font-semibold text-white">
-                Join Event
-              </button>
-            </form>
+            <p>Registration closed</p>
           )}
         </div>
 
@@ -305,7 +250,7 @@ export default async function EventPage({
           <div className="mt-4 space-y-2">
             {registrations?.map((registration) => (
               <div key={registration.id} className="rounded border p-3">
-                {registration.profiles?.display_name || "Player"}
+                {(Array.isArray(registration.profiles)?registration.profiles[0]:registration.profiles)?.display_name || "Player"}
               </div>
             ))}
 

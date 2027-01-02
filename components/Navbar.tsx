@@ -54,7 +54,7 @@ function NotificationsLink({
   );
 }
 
-export default function Navbar() {
+export default function Navbar({careerEnabled=false,archiveEnabled=false}:{careerEnabled?:boolean;archiveEnabled?:boolean}) {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [loadingUser, setLoadingUser] = useState(true);
@@ -84,7 +84,7 @@ export default function Navbar() {
       setUser(user);
       setLoadingUser(false);
 
-      if (user) {
+      if (user && !archiveEnabled) {
         await loadUnreadNotifications(user.id);
       } else {
         setUnreadNotifications(0);
@@ -101,7 +101,7 @@ export default function Navbar() {
       setUser(sessionUser);
       setLoadingUser(false);
 
-      if (sessionUser) {
+      if (sessionUser && !archiveEnabled) {
         loadUnreadNotifications(sessionUser.id);
       } else {
         setUnreadNotifications(0);
@@ -111,7 +111,25 @@ export default function Navbar() {
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [archiveEnabled]);
+
+  if(archiveEnabled){
+    const links=[
+      {href:"/career",label:"Career Mode"},
+      {href:"/career/leaderboard",label:"Career Leaderboards"},
+      {href:"/career/launch",label:"Membership"},
+      {href:"/tools",label:"Free Golf Tools"},
+      {href:"/blog",label:"Golf Guides"},
+      {href:"/leaderboard?season=all",label:"Historical rankings"},
+      {href:"/xp-leaderboard",label:"Historical XP"},
+    ];
+    return <nav className="border-b bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
+      <Link href="/" className="text-xl font-extrabold leading-tight">Ranked Golf</Link>
+      <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)} className="rounded-lg border px-3 py-2 text-sm lg:hidden">Menu</button>
+      <div className="hidden flex-wrap items-center gap-4 text-sm lg:flex">{links.map(item=><Link key={item.href} href={item.href} className={item.href==="/career"?"font-bold text-green-700":"hover:text-green-700"}>{item.label}</Link>)}</div>
+      {!loadingUser&&(user?<form action="/logout" method="post"><button className="font-semibold text-green-700">Log out</button></form>:<Link href="/career">Sign in</Link>)}
+    </div>{open&&<div className="flex flex-col gap-3 border-t p-5 text-sm lg:hidden">{links.map(item=><Link key={item.href} href={item.href} onClick={()=>setOpen(false)}>{item.label}</Link>)}{!loadingUser&&(user?<form action="/logout" method="post"><button className="font-semibold text-green-700">Log out</button></form>:<Link href="/career">Sign in</Link>)}</div>}</nav>;
+  }
 
   const rankingsItems = [
     { href: "/leaderboard", label: "Ranked Golf World Leaderboard" },
@@ -166,6 +184,7 @@ export default function Navbar() {
   How it works 
 </Link>
 
+          {careerEnabled&&<Link href="/career" className="font-semibold text-green-700">Career Mode</Link>}
           <Link href="/dashboard" className="transition hover:text-green-700">
             Dashboard
           </Link>
@@ -228,6 +247,7 @@ export default function Navbar() {
   How It Works
 </Link>
           
+          {careerEnabled&&<Link href="/career" onClick={()=>setOpen(false)} className="font-semibold text-green-700">Career Mode</Link>}
           <Link
             href="/dashboard"
             onClick={() => setOpen(false)}

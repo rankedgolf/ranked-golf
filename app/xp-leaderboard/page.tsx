@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
 import { getLevelTitle } from "@/lib/campaign/levelTitles";
 
@@ -17,16 +18,16 @@ export default async function XPLeaderboardPage() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">
-            XP Leaderboard
+            {careerArchiveRehearsalEnabled()?"Historical XP Leaderboard":"XP Leaderboard"}
           </h1>
 
           <p className="text-gray-600">
-            Ranked by lifetime campaign XP.
+            {careerArchiveRehearsalEnabled()?"Archived points from the original Ranked Golf era.":"Ranked by lifetime campaign XP."}
           </p>
         </div>
 
-        <Link href="/dashboard" className="underline">
-          Dashboard
+        <Link href={careerArchiveRehearsalEnabled()?"/career/leaderboard":"/dashboard"} className="underline">
+          {careerArchiveRehearsalEnabled()?"Current Career XP":"Dashboard"}
         </Link>
       </div>
 

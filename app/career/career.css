@@ -1,0 +1,429 @@
+/* Scoped Career Mode design system. Legacy Ranked Golf routes retain their styles. */
+.rg-career {
+  --rg-bg:#0b1112; --rg-sidebar:#0e1617; --rg-panel:#151e1f; --rg-raised:#1c2929;
+  --rg-line:#2b3939; --rg-text:#f0f4ee; --rg-muted:#a1b2ac; --rg-lime:#c5ee66; --rg-green:#81d8ae;
+  background:var(--rg-bg);color:var(--rg-text);font-family:var(--font-geist-sans),Arial,Helvetica,sans-serif;
+  color-scheme:dark;min-width:0;
+}
+body:has(> .rg-career) > nav,body:has(> .rg-career) > footer {display:none;}
+.rg-career-shell{min-height:100vh;display:grid;grid-template-columns:226px minmax(0,1fr);}
+.rg-sidebar{height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;gap:20px;background:var(--rg-sidebar);border-right:1px solid var(--rg-line);padding:27px 15px 18px;overflow-y:auto;}
+.rg-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;letter-spacing:-.055em;line-height:1;white-space:nowrap}
+.rg-brand-golf{color:var(--rg-lime);margin-left:3px}
+.rg-brand-mark{background:var(--rg-lime);color:#142216;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:28px;line-height:1;font-style:italic;font-weight:950;position:relative;overflow:hidden;flex-shrink:0}
+.rg-brand-mark i{height:5px;width:19px;background:#142216;position:absolute;transform:rotate(-45deg);bottom:3px;right:-2px;border-radius:4px}
+.rg-sidebar>.rg-brand,.rg-sidebar>a{margin:0 9px;}
+.rg-sidebar-mode{font-size:10px;font-weight:800;letter-spacing:.17em;color:var(--rg-muted);margin:19px 9px -10px}
+.rg-sidebar-nav{display:flex;flex-direction:column;gap:5px}
+.rg-nav-item{display:flex;gap:11px;align-items:center;position:relative;border-radius:10px;min-height:44px;padding:9px 12px;font-size:13px;font-weight:650;color:var(--rg-muted);text-decoration:none;text-align:left;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s;}
+.rg-nav-item:hover{color:var(--rg-text);background:var(--rg-raised)}
+.rg-nav-icon{font-size:20px;font-weight:800;line-height:1;display:grid;width:22px;height:22px;place-items:center}
+.rg-nav-active{background:#25342a;color:var(--rg-lime);box-shadow:inset 3px 0 0 var(--rg-lime)}
+.rg-unread{font-size:10px;padding:2px 6px;border-radius:8px;background:var(--rg-lime);color:#1b2613;margin-left:auto}
+.rg-sidebar-bottom{border-top:1px solid var(--rg-line);margin-top:auto;padding:17px 9px 0}
+.rg-mini-player{display:flex;align-items:center;gap:10px;font-size:13px;min-width:0}
+.rg-avatar{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:50%;font-size:15px;font-weight:800;color:var(--rg-lime);background:#293b2b;border:1px solid #40523b}
+.rg-mode-status{font-size:11px;color:var(--rg-muted);margin:16px 0 0;display:flex;align-items:center;gap:7px}
+.rg-mode-status>span{width:7px;height:7px;border-radius:50%;background:var(--rg-green)}
+.rg-signout{color:var(--rg-muted);font-size:12px;font-weight:650;padding:10px 0;text-align:left;cursor:pointer}
+.rg-signout:hover{color:var(--rg-lime)}
+.rg-workspace{min-width:0}
+.rg-topbar{height:68px;border-bottom:1px solid var(--rg-line);padding:0 30px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#101819}
+.rg-topbar-section{display:flex;align-items:center;gap:10px;font-size:13px}
+.rg-topbar-slash{color:#546560}
+.rg-topbar-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.rg-mode-menu{position:relative;font-size:12px;color:var(--rg-muted)}
+.rg-mode-menu summary{cursor:pointer;list-style:none;border:1px solid var(--rg-line);padding:9px 13px;border-radius:8px}
+.rg-mode-menu summary::after{content:" ▾"}
+.rg-mode-menu>div{position:absolute;right:0;top:calc(100% + 8px);width:180px;z-index:30;border:1px solid var(--rg-line);border-radius:10px;background:var(--rg-panel);box-shadow:0 10px 25px #0008;padding:5px}
+.rg-mode-menu a{display:block;padding:10px;border-radius:7px;color:var(--rg-text)}
+.rg-mode-menu a:hover{background:var(--rg-raised)}
+.rg-icon-button{position:relative;display:grid;place-items:center;border:1px solid var(--rg-line);border-radius:10px;width:37px;height:37px;font-size:19px;color:var(--rg-text);flex:none}
+.rg-notice-dot{position:absolute;top:-5px;right:-5px;padding:1px 5px;border-radius:9px;font-size:10px;background:var(--rg-lime);color:#142216;font-weight:800}
+.rg-profile-button,.rg-icon-button{cursor:pointer}
+.rg-profile-button:hover,.rg-icon-button:hover{border-color:var(--rg-lime)}
+.rg-mobile-brand,.rg-mobile-nav,.rg-mobile-signout{display:none}
+.rg-main{padding:29px 30px 28px;max-width:1390px;margin:auto;min-width:0;min-height:calc(100vh - 68px)}
+.rg-page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:23px}
+.rg-page-title{font-size:clamp(32px,3.3vw,43px);line-height:1.05;letter-spacing:-.055em;font-weight:850;overflow-wrap:anywhere;color:var(--rg-text);margin-top:6px}
+.rg-page-title:focus{outline:none}
+.rg-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:800;color:var(--rg-green);line-height:1.6}
+.rg-muted{color:var(--rg-muted)}
+.rg-header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rg-view[hidden]{display:none!important}
+.rg-view:not([hidden]){animation:rg-enter .18s ease-out}
+.rg-view>:first-child{margin-top:0!important}
+.rg-view section[id],.rg-view div[id],.rg-page-title{scroll-margin-top:18px}
+@keyframes rg-enter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
+.rg-primary-button,.rg-outline-button,.rg-hero-secondary{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:12px 17px;border-radius:9px;font-size:13px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer}
+.rg-primary-button{background:var(--rg-lime);color:#132014;box-shadow:0 5px 25px #c5ee6614;border:1px solid var(--rg-lime)}
+.rg-primary-button:hover{background:#dafa95}
+.rg-outline-button{border:1px solid var(--rg-line);background:var(--rg-panel);color:var(--rg-text)}
+.rg-outline-button:hover{border-color:var(--rg-lime)}
+.rg-hero-secondary{border:1px solid #ffffff55;color:#fff;background:#131b17a8}
+.rg-hero-secondary:hover{background:#20362deb}
+.rg-text-link{display:inline-block;color:var(--rg-lime);font-size:13px;font-weight:750;margin-top:17px;text-decoration:underline;text-underline-offset:4px}
+.rg-hero-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:15px;align-items:stretch}
+.rg-rating-hero,.rg-result-hero,.rg-season-hero,.rg-profile-hero{color:#fff;isolation:isolate;position:relative;overflow:hidden;background-color:#163226;background-image:linear-gradient(90deg,#0c2119f5 0%,#11281ee8 39%,#1232227a 72%,#12322248 100%),url('/career/fairway-dawn.webp');background-size:cover;background-position:center 57%;border:1px solid #466143;border-radius:17px;box-shadow:0 14px 42px #0003;}
+.rg-rating-hero{padding:25px 27px 24px;min-width:0;}
+.rg-hero-label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#d8edca;font-weight:800}
+.rg-rating-number{font-size:clamp(62px,6.3vw,99px);font-weight:850;line-height:.94;letter-spacing:-.08em;font-variant-numeric:tabular-nums;color:#efffd8;text-shadow:0 5px 20px #0003}
+.rg-hero-muted{color:#d5e6d4;text-shadow:0 1px 6px #0007}
+.rg-hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px;border-top:1px solid #ffffff35;padding-top:15px;max-width:380px}
+.rg-hero-stats>div{min-width:0}
+.rg-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:15px}
+.rg-stat-card{border:1px solid var(--rg-line);background:var(--rg-panel);border-radius:13px;padding:17px;min-width:0;box-shadow:0 8px 24px #0001}
+.rg-stat-value{font-size:31px;line-height:1.1;font-weight:850;letter-spacing:-.045em;margin-top:7px;font-variant-numeric:tabular-nums}
+.rg-overview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+.rg-career-footnote{color:var(--rg-muted);font-size:11px;line-height:1.65;border-top:1px solid var(--rg-line);margin-top:28px;padding-top:14px;overflow-wrap:anywhere}
+.rg-career-footnote a{text-decoration:underline;color:var(--rg-lime)}
+.rg-career .rg-subpage{background:transparent;padding:28px 30px;min-height:calc(100vh - 68px)}
+.rg-career .rg-subpage>div{max-width:1120px}
+.rg-result-hero{background-position:center 55%}
+.rg-season-hero{background-position:center 67%}
+.rg-profile-hero{background-position:center 42%}
+.rg-level-panel{background:linear-gradient(145deg,#1c2826,#141e1f);border:1px solid #394c3b;padding:24px;border-radius:17px;display:flex;flex-direction:column;min-width:0;box-shadow:0 14px 42px #0003}
+.rg-level-emblem{display:grid;place-items:center;width:70px;height:70px;background:radial-gradient(ellipse,#41572f,#1b3023 75%);border:1px solid #6a8840;border-radius:22px;box-shadow:0 0 25px #9dce4626;font-size:36px;flex-shrink:0}
+.rg-level-number{font-size:clamp(31px,3vw,41px);font-weight:850;letter-spacing:-.05em;line-height:1.1}
+.rg-level-total{font-size:29px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--rg-lime)}
+.rg-achievement-emblem{background:radial-gradient(circle,#516148 0%,#22352a 70%);border:1px solid #67815a;box-shadow:0 5px 12px #0005;font-size:34px!important;width:64px!important;height:64px!important;border-radius:18px!important}
+.rg-achievement-emblem.grayscale{background:#222b2c;border-color:#384747;box-shadow:none}
+.rg-career progress{appearance:none;border:0;accent-color:var(--rg-lime);background:#344342;border-radius:20px;overflow:hidden;min-height:7px}
+.rg-career progress::-webkit-progress-bar{background:#344342;border-radius:20px}
+.rg-career progress::-webkit-progress-value{background:linear-gradient(90deg,#6cbf88,#c5ee66);border-radius:20px;transition:width .2s}
+.rg-career progress::-moz-progress-bar{background:linear-gradient(90deg,#6cbf88,#c5ee66);border-radius:20px}
+.rg-career input,.rg-career select,.rg-career textarea{color:var(--rg-text);background:#101919;border-color:#394947;max-width:100%}
+.rg-career input:focus,.rg-career select:focus,.rg-career textarea:focus{outline:2px solid #a9d55a;outline-offset:1px}
+.rg-career button:focus-visible,.rg-career a:focus-visible,.rg-career summary:focus-visible{outline:2px solid var(--rg-lime);outline-offset:3px}
+.rg-career input::placeholder,.rg-career textarea::placeholder{color:#80938b}
+.rg-career button:not(:disabled),.rg-career summary{cursor:pointer}
+.rg-career a,.rg-career button{touch-action:manipulation}
+.rg-career a:hover:not(.rg-nav-item){text-decoration-thickness:2px}
+.rg-career button[disabled]{cursor:not-allowed}
+.rg-login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.rg-login-art{background:linear-gradient(180deg,#0b1718b0 0%,#0c181c28 45%,#0c181cd9 100%),url('/career/fairway-dawn.webp') center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:40px;min-height:100vh}
+.rg-login-form{display:grid;place-items:center;padding:35px 25px}
+.rg-login-copy{font-size:clamp(32px,4vw,58px);font-weight:850;letter-spacing:-.05em;max-width:560px;line-height:1.05}
+.rg-login-panel{width:100%;max-width:410px;min-width:0}
+.rg-login-art-mobile{display:none}
+/* Existing card utilities, remapped only inside the new Career shell. */
+.rg-career .bg-white{background-color:var(--rg-panel)}
+.rg-career .bg-slate-50{background-color:#101919}
+.rg-career .bg-slate-100{background-color:#263535}
+.rg-career .bg-slate-200{background-color:#354342}
+.rg-career .bg-emerald-50,.rg-career [class~="bg-emerald-50/70"]{background-color:#1a3029}
+.rg-career .bg-emerald-100{background-color:#294437}
+.rg-career .bg-emerald-300{background-color:#80a971}
+.rg-career .bg-emerald-800,.rg-career .bg-emerald-700{background-color:var(--rg-lime)}
+.rg-career .bg-emerald-800.text-white,.rg-career .bg-emerald-700.text-white{color:#142216}
+.rg-career .bg-emerald-900{background-color:#345342}
+.rg-career .bg-amber-50,.rg-career .bg-amber-100{background-color:#3a3020}
+.rg-career .bg-blue-100{background-color:#263747}
+.rg-career .bg-purple-100{background-color:#3a2e49}
+.rg-career .bg-red-50,.rg-career .bg-red-100{background-color:#402728}
+.rg-career .text-slate-900,.rg-career .text-slate-800{color:var(--rg-text)}
+.rg-career .text-slate-700,.rg-career .text-slate-600{color:#c3d0c9}
+.rg-career .text-slate-500,.rg-career .text-slate-400{color:var(--rg-muted)}
+.rg-career .text-emerald-950,.rg-career .text-emerald-900,.rg-career .text-emerald-800,.rg-career .text-emerald-700,.rg-career .text-green-800{color:var(--rg-lime)}
+.rg-career .text-emerald-100{color:#d7e9d6}
+.rg-career .text-amber-800,.rg-career .text-amber-900{color:#f6d08c}
+.rg-career .text-blue-800{color:#b0d9ff}
+.rg-career .text-purple-800{color:#dfc0ff}
+.rg-career .text-red-700,.rg-career .text-red-800,.rg-career .text-red-900{color:#ffb8b5}
+.rg-career .border,.rg-career .border-slate-100,.rg-career .border-slate-200,.rg-career .border-slate-300{border-color:var(--rg-line)}
+.rg-career .border-emerald-200,.rg-career .border-emerald-300{border-color:#365a45}
+.rg-career .border-emerald-600,.rg-career .border-emerald-700,.rg-career .border-emerald-800{border-color:#94bf58}
+.rg-career .border-amber-200,.rg-career .border-amber-300{border-color:#725a37}
+.rg-career .border-red-300{border-color:#875354}
+.rg-career [class~="border-t"].border-slate-100,.rg-career [class~="border-t"].border-slate-200{border-color:var(--rg-line)}
+.rg-career [class~="hover:bg-slate-100"]:hover,.rg-career [class~="hover:bg-gray-50"]:hover{background-color:#273838}
+.rg-career [class~="hover:bg-emerald-900"]:hover,.rg-career [class~="hover:bg-emerald-800"]:hover{background-color:#dafa95;color:#142216}
+.rg-career [class~="hover:border-emerald-700"]:hover,.rg-career [class~="hover:border-emerald-800"]:hover{border-color:var(--rg-lime)}
+.rg-career [class~="bg-white/10"]{background-color:#ffffff13}
+.rg-career [class~="bg-white/20"]{background-color:#ffffff35}
+.rg-career .rounded-2xl{border-radius:17px}
+.rg-career .shadow-sm{box-shadow:0 8px 22px #0002}
+.rg-career .font-extrabold,.rg-career .font-black{letter-spacing:-.025em}
+.rg-career h2,.rg-career h3,.rg-career h4{overflow-wrap:anywhere}
+@media(max-width:1150px){.rg-career-shell{grid-template-columns:194px minmax(0,1fr)}.rg-sidebar{padding-inline:10px}.rg-main,.rg-career .rg-subpage{padding-inline:22px}.rg-topbar{padding-inline:22px}.rg-hero-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media(max-width:900px){.rg-career-shell{display:block}.rg-sidebar{display:none}.rg-mobile-brand,.rg-mobile-signout{display:block}.rg-topbar-section{display:none}.rg-topbar{height:auto;min-height:66px;padding:12px 17px;gap:10px}.rg-mobile-nav{display:flex;gap:5px;overflow-x:auto;max-width:100%;scrollbar-width:thin;scrollbar-color:#3b5045 transparent;padding:6px 12px;background:var(--rg-sidebar);border-bottom:1px solid var(--rg-line);position:sticky;top:0;z-index:20}.rg-mobile-nav .rg-nav-item{min-height:41px;padding:8px 12px;flex-shrink:0}.rg-nav-active{box-shadow:inset 0 -2px 0 var(--rg-lime)}.rg-view section[id],.rg-view div[id],.rg-page-title{scroll-margin-top:72px}.rg-main,.rg-career .rg-subpage{padding:23px 18px}.rg-hero-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.rg-login{grid-template-columns:1fr}.rg-login-art{display:none}.rg-login-art-mobile{display:block;margin-bottom:35px}.rg-login-form{min-height:100vh}}
+@media(max-width:640px){.rg-main,.rg-career .rg-subpage{padding:20px 14px}.rg-page-header{align-items:flex-start;gap:10px;margin-bottom:16px}.rg-page-title{font-size:34px}.rg-topbar{padding:11px 13px;gap:8px}.rg-brand{font-size:14px;gap:7px}.rg-brand-mark{width:32px;height:32px;border-radius:9px;font-size:23px}.rg-topbar-actions{gap:7px}.rg-mode-menu summary{font-size:10px;padding:8px}.rg-icon-button,.rg-avatar{width:33px;height:33px}.rg-hero-grid{grid-template-columns:1fr;gap:12px}.rg-rating-hero{padding:23px 19px;background-image:linear-gradient(90deg,#0c2119f5,#11281ebd 55%,#12322260),url('/career/fairway-dawn.webp')}.rg-rating-number{font-size:74px}.rg-level-panel{padding:20px}.rg-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rg-stat-card{padding:14px}.rg-overview-bottom{grid-template-columns:1fr;gap:12px}.rg-outline-button,.rg-primary-button,.rg-hero-secondary{font-size:12px;padding:11px 13px;min-height:41px}.rg-career .rg-subpage .text-6xl{font-size:3.7rem}.rg-career .rg-subpage .text-5xl{font-size:2.8rem}.rg-topbar .rg-signout{font-size:10px}.rg-career .rg-subpage>div{min-width:0}.rg-login-form{padding:24px 18px}}
+@media(max-width:365px){.rg-mobile-brand .rg-brand>span:last-child{display:none}.rg-topbar-actions{gap:5px}.rg-main{padding-inline:12px}.rg-rating-number{font-size:60px}}
+@media(prefers-reduced-motion:reduce){.rg-career *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.rg-career .bg-sky-50{background-color:#263744}.rg-career .text-sky-900{color:#bce3ff}.rg-career .border-sky-200{border-color:#415c71}
+.rg-career .bg-rose-50{background-color:#3b2b37}.rg-career .text-rose-900{color:#ffd0e4}.rg-career .border-rose-200{border-color:#6d4558}
+.rg-career .bg-orange-50{background-color:#3b2e20}.rg-career .text-orange-900{color:#ffd1a2}.rg-career .border-orange-200{border-color:#735339}
+.rg-next-grid>div{min-width:0;display:flex;flex-direction:column;min-height:204px}
+.rg-next-grid>div>a{margin-top:auto;padding-top:14px}
+.rg-career .rg-next-season{background-image:linear-gradient(140deg,#2b452d,#192927 70%);border-color:#536b3e}
+.rg-quest-card,.rg-achievement-card,.rg-tier-card{background-image:linear-gradient(145deg,#ffffff09,transparent)}
+.rg-career .rg-achievement-card{min-height:205px}
+.rg-career .rg-tier-card{min-height:146px}
+.rg-estimate-panel{border:1px solid #344c3f;background-image:radial-gradient(ellipse at 90% 0%,#203f2a,#101919 65%)}
+.rg-estimate-number{font-size:clamp(42px,5vw,63px);font-weight:850;color:var(--rg-lime);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+@media(max-width:640px){
+  .rg-mobile-nav{gap:4px;padding:6px 8px}
+  .rg-mobile-nav .rg-nav-item{flex:1 0 calc((100% - 16px)/5);min-width:64px;justify-content:center;flex-direction:column;gap:4px;padding:6px 5px;font-size:10px;text-align:center;white-space:normal;line-height:1.15}
+  .rg-mobile-nav .rg-nav-icon{width:20px;height:20px;font-size:19px}
+  .rg-view section[id],.rg-view div[id],.rg-page-title{scroll-margin-top:84px}
+}
+
+/* First-round activation and personal focus */
+.rg-setup{background:linear-gradient(120deg,#20382a 0%,var(--rg-panel) 62%);border-color:#385544!important;margin-bottom:18px;min-width:0;}
+.rg-setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:20px;list-style:none;padding:0}
+.rg-setup-steps li{display:flex;align-items:center;gap:9px;min-width:0;padding:13px;border:1px solid var(--rg-line);border-radius:10px;background:var(--rg-panel);overflow-wrap:anywhere}
+.rg-step-number,.rg-objective-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #4c6255;border-radius:50%;font-weight:800;color:var(--rg-muted)}
+.rg-step-done .rg-step-number,.rg-objective-mark{background:var(--rg-lime);color:#132014;border-color:var(--rg-lime)}
+.rg-focus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rg-focus-choice{display:flex;align-items:flex-start;gap:10px;padding:14px;min-width:0;border:1px solid var(--rg-line);border-radius:10px;background:var(--rg-panel);cursor:pointer}
+.rg-focus-choice input{accent-color:var(--rg-lime);margin-top:3px;flex:none}
+.rg-focus-selected{border-color:var(--rg-lime);box-shadow:inset 0 0 0 1px var(--rg-lime)}
+.rg-objective{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #385544;border-radius:12px;background:var(--rg-panel);min-width:0}
+.rg-objective-target{color:var(--rg-lime)}
+@media(max-width:640px){.rg-setup-steps,.rg-focus-grid{grid-template-columns:1fr}.rg-setup-steps li{padding:10px}.rg-objective{align-items:flex-start;flex-wrap:wrap}.rg-objective .rg-primary-button{width:100%}}
+
+/* Career Coach — staging-only access to data is enforced on the server. */
+.rg-coach-overview{border-color:#47664b;background:linear-gradient(135deg,#21352a,var(--rg-panel) 70%)}
+.rg-coach-chip{border:1px solid #567153;color:var(--rg-lime);background:#23372b;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.rg-coach-accent{color:var(--rg-lime)}
+.rg-coach-tile{border:1px solid var(--rg-line);border-radius:11px;padding:16px;background:#192624;min-width:0}
+.rg-coach-detail{border:1px solid var(--rg-line);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere;background:#14201f}
+.rg-coach-trend-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,1fr) minmax(52px,auto);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rg-line)}
+.rg-coach-track{min-width:0;height:9px;border-radius:4px;background:#354640;overflow:hidden}
+.rg-coach-track span{display:block;height:100%;background:var(--rg-lime);border-radius:4px}
+@media(max-width:480px){.rg-coach-tile{padding:12px}.rg-coach-trend-row{gap:7px;grid-template-columns:minmax(0,1.3fr) minmax(26px,.7fr) minmax(49px,auto)}}
+
+/* Quarterly season pass and separate indoor golf log */
+.rg-pass-overview{background:linear-gradient(125deg,#233a29,var(--rg-panel) 74%);border-color:#4a674b}
+.rg-season-points{font-size:2.8rem;color:var(--rg-lime);font-weight:900;line-height:1;letter-spacing:-.06em}
+.rg-season-reward{min-width:0;padding:13px;border-radius:12px;border:1px solid var(--rg-line);background:var(--rg-raised);overflow-wrap:anywhere}
+.rg-season-earned{border-color:#708e4b;background:linear-gradient(140deg,#2b3b28,#1c2929)}
+.rg-season-emblem{font-size:1.7rem;color:var(--rg-lime);font-weight:900}
+
+.rg-season-panel{margin:18px 0}
+
+/* Simulator club: restrained dark panels match the existing Career workspace. */
+.rg-sim-hero{padding:clamp(17px,3vw,30px);background:linear-gradient(115deg,#102b20,#172b25 60%,#29382a);border-color:#405b3a}
+.rg-sim-hero .rg-coach-tile{background:#14251fe0}
+.rg-sim-earned{border-color:#6c8e45;background:linear-gradient(145deg,#24392b,#182622)}
+.rg-career #simulator-competition,.rg-career #simulator-ratings,.rg-career #simulator-achievements{scroll-margin-top:80px}
+
+/* Winter Tour: same visual language as the Career hub, no off-screen cards. */
+.rg-winter-preview{background:linear-gradient(120deg,#122c25,#1d2c2e 68%,#23352c);border-color:#405b49;min-width:0}
+.rg-winter-preview .rg-coach-tile{background:#13251fe6}
+.rg-winter-own{background:#203c2b}
+#winter-tour,#simulator-events{scroll-margin-top:90px;min-width:0}
+#winter-tour select{background:#192624;color:inherit;border-color:var(--rg-line)}
+#winter-tour table th{white-space:nowrap}
+#winter-tour table td:nth-child(2){max-width:170px;overflow-wrap:anywhere}
+
+/* Career training: a dedicated practice workspace in the original Ranked Golf palette. */
+.rg-training-hero{background:linear-gradient(115deg,#142d24f5,#213a2ae8 65%,#24372cac),url('/career/fairway-dawn.webp') center/cover;border-color:#496b49}
+.rg-training-hero .rg-coach-tile{background:#14251fe6}
+.rg-training-drill{display:flex;flex-direction:column;min-width:0}
+.rg-training-drill a{margin-top:auto}
+.rg-training-drill p{padding-bottom:16px}
+.rg-training-icon{display:grid;place-items:center;width:42px;height:42px;font-size:25px;border:1px solid #58754c;border-radius:12px;background:#263e2c;color:var(--rg-lime)}
+.rg-career #training-hub,.rg-career #training-log,.rg-career #training-history,.rg-career #training-analytics,.rg-career #training-goals,.rg-career #training-trophies{scroll-margin-top:90px}
+@media(max-width:640px){.rg-training-hero .rg-coach-tile{padding:10px}.rg-training-hero .rg-coach-tile p{overflow-wrap:anywhere}}
+
+/* Road to Spring: the seasonal hub unifies navigation, not reward ledgers. */
+.rg-spring-banner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:center;isolation:isolate;position:relative;overflow:hidden;border:1px solid #58764d;border-radius:17px;padding:24px;background-color:#172b23;background-image:linear-gradient(100deg,#11291ff5 15%,#1b3228ee 52%,#1a3025bb),url('/career/fairway-dawn.webp');background-size:cover;background-position:center 63%;box-shadow:0 12px 30px #0003;margin:0 0 18px;min-width:0}
+.rg-spring-hero{padding:clamp(19px,3vw,34px);margin:0}
+.rg-spring-title{font-size:clamp(30px,4.2vw,48px);line-height:1.02;letter-spacing:-.045em;font-weight:900;color:#edf6e8}
+.rg-spring-banner .rg-muted{color:#d3e3d0}
+.rg-spring-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rg-spring-stats>div{border:1px solid #537153;border-radius:11px;background:#10241dd9;padding:12px;min-width:0}
+.rg-spring-stats>div>p:last-child{color:var(--rg-lime)}
+.rg-spring-label{color:#d3e3ce;background:#263e30;border:1px solid #516d4b;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;align-self:flex-start}
+.rg-spring-meter{height:7px;width:100%;margin-top:5px;display:block;accent-color:var(--rg-lime);border:0;border-radius:20px;overflow:hidden;background:#2d4036;color:var(--rg-lime)}
+.rg-spring-meter::-webkit-progress-bar{background:#2d4036;border-radius:20px}
+.rg-spring-meter::-webkit-progress-value{background:var(--rg-lime);border-radius:20px}
+.rg-spring-meter::-moz-progress-bar{background:var(--rg-lime);border-radius:20px}
+.rg-spring-window{min-width:0}
+.rg-spring-alternative{border-top:1px solid var(--rg-line);padding-top:11px;display:grid;gap:10px}
+.rg-spring-week-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.rg-spring-week{border:1px solid var(--rg-line);border-radius:9px;background:#162223;padding:11px;min-width:0}
+.rg-spring-earned{border-color:#67884c;background:linear-gradient(145deg,#253b2b,#192a24)}
+.rg-spring-current{outline:2px solid #90b960;outline-offset:1px}
+.rg-spring-trophy{display:flex;flex-direction:column;min-width:0}
+.rg-spring-emblem{display:grid;place-items:center;width:47px;height:47px;border:1px solid #40584a;border-radius:12px;background:#1b2d25;color:#9bafa0;font-size:25px;line-height:1}
+.rg-spring-earned .rg-spring-emblem{color:var(--rg-lime);background:radial-gradient(circle,#48633a,#253c2a);border-color:#7c9d58;box-shadow:0 5px 15px #0003}
+@media(max-width:850px){.rg-spring-banner{grid-template-columns:1fr;gap:17px;padding:19px}.rg-spring-banner .rg-primary-button,.rg-spring-banner .rg-outline-button{min-height:44px}.rg-spring-week-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+
+/* Career interface refresh: original contrast-first sports dashboard. */
+.rg-career {
+  --rg-bg:#0e1518; --rg-sidebar:#111b1e; --rg-panel:#182326; --rg-raised:#213135;
+  --rg-line:#344448; --rg-text:#f4f6f2; --rg-muted:#b0bfbd; --rg-lime:#ccf36f; --rg-green:#99d9bb;
+}
+.rg-career-shell{grid-template-columns:232px minmax(0,1fr)}
+.rg-sidebar{gap:14px;padding-top:24px}
+.rg-sidebar-mode{margin:16px 9px 0}
+.rg-sidebar-nav{gap:2px}
+.rg-nav-group{margin:17px 12px 4px;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--rg-muted)}
+.rg-nav-active{background:#273a30;box-shadow:inset 3px 0 0 var(--rg-lime)}
+.rg-plan-badge{display:inline-flex;border:1px solid #45585a;background:#29373a;color:#d3dedd;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:850;letter-spacing:.05em;line-height:1.4}
+.rg-plan-pro{border-color:#a8cc6c;color:var(--rg-lime);background:#2d4027}
+.rg-mini-player .rg-plan-badge{margin-top:6px}
+.rg-topbar{height:64px;background:var(--rg-sidebar)}
+.rg-main,.rg-career .rg-subpage{padding:30px 32px 40px}
+.rg-page-title{font-size:clamp(32px,3.2vw,46px);letter-spacing:-.045em}
+.rg-page-header{margin-bottom:24px}
+.rg-stat-card,.rg-career .rounded-2xl{border-radius:16px}
+.rg-stat-card{padding:20px}
+.rg-stat-value{font-size:clamp(26px,3.2vw,36px);color:var(--rg-text)}
+.rg-hero-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.rg-rating-hero,.rg-result-hero,.rg-profile-hero,.rg-season-hero{border-radius:20px;background-image:linear-gradient(100deg,#0e2321fa 0%,#102923e6 45%,#16352b61 100%),url('/career/fairway-dawn.webp')}
+.rg-rating-hero{padding:28px;min-height:320px}
+.rg-rating-number{color:#f5ffe4;font-size:clamp(68px,6vw,94px)}
+.rg-primary-button,.rg-outline-button,.rg-hero-secondary,.rg-career button[type="submit"]{min-height:44px}
+.rg-primary-button,.rg-outline-button,.rg-hero-secondary{border-radius:10px}
+.rg-career :where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--rg-lime);outline-offset:3px}
+.rg-career .rg-skip-link{position:fixed;left:12px;top:12px;z-index:100;background:var(--rg-lime);color:#142216;padding:12px 16px;border-radius:8px;transform:translateY(-200%);font-weight:800}
+.rg-career .rg-skip-link:focus{transform:translateY(0)}
+.rg-setup{background:linear-gradient(145deg,#233b32,#19272a 60%);border:1px solid #466451!important;margin:0 0 18px}
+.rg-setup-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rg-setup-compact{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px;margin:18px 0 0}
+.rg-setup-compact>div{flex:1 1 390px}
+.rg-setup-compact>form{flex:1 1 100%}
+.rg-setup-compact>p{flex:1 1 100%}
+.rg-focus-choice{border-radius:13px}
+.rg-focus-selected{background:#2c4232}
+.rg-objective{margin-top:18px}
+.rg-activity-section{margin-top:22px}
+.rg-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rg-section-heading h2{font-size:20px;line-height:1.25;letter-spacing:-.025em;font-weight:850}
+.rg-activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rg-activity-single{grid-template-columns:1fr}
+.rg-activity-card{display:flex;flex-direction:column;min-width:0;min-height:176px;padding:18px;border:1px solid #47615c;border-radius:16px;background:linear-gradient(145deg,#24423a,#172b2a);text-decoration:none;transition:transform .15s,border-color .15s}
+.rg-activity-outdoor{background-image:linear-gradient(100deg,#16332bf5,#18352bde 64%,#1b3b2ac9),url('/career/fairway-dawn.webp');background-size:cover;background-position:center 62%}
+.rg-activity-simulator{background:linear-gradient(135deg,#28404b,#1a282f);border-color:#435663}
+.rg-activity-training{background:linear-gradient(135deg,#3b402c,#222a26);border-color:#525b40}
+.rg-activity-card:hover{border-color:var(--rg-lime);transform:translateY(-2px)}
+.rg-activity-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.rg-activity-icon{width:36px;height:36px;border:1px solid #ffffff28;border-radius:10px;display:grid;place-items:center;color:#e8ffc7;font-size:22px;flex:none;background:#ffffff0d}
+.rg-activity-count{font-size:11px;color:#e2e9de;font-weight:650}
+.rg-activity-card h3{font-size:20px;line-height:1.25;font-weight:850;letter-spacing:-.025em}
+.rg-activity-card p{color:#c6d5cf;font-size:13px;line-height:1.5;margin:7px 0 18px;max-width:38ch}
+.rg-activity-action{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;color:var(--rg-lime);font-size:13px;font-weight:800}
+.rg-activity-action>span{font-size:18px}
+.rg-overview-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px;align-items:stretch}
+.rg-overview-pair>section{margin:0;min-width:0}
+.rg-simulator-overview{display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:linear-gradient(135deg,#223944,#182326)}
+.rg-simulator-count{display:flex;align-items:baseline;gap:10px;color:var(--rg-muted);font-size:13px}
+.rg-simulator-count strong{font-size:32px;line-height:1;color:var(--rg-text)}
+.rg-career .rg-main .rg-spring-banner:not(.rg-spring-hero){margin-top:18px}
+.rg-mobile-more{display:none}
+@media(max-width:1150px){.rg-career-shell{grid-template-columns:200px minmax(0,1fr)}.rg-main,.rg-career .rg-subpage{padding-inline:22px}}
+@media(max-width:900px){
+  .rg-career-shell{display:block}
+  .rg-workspace{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .rg-topbar{min-height:64px;height:auto;padding:10px 16px}
+  .rg-mobile-nav{position:fixed;top:auto;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));overflow:visible;border:0;border-top:1px solid var(--rg-line);background:#111b1efc;z-index:40;box-shadow:0 -8px 32px #0005}
+  .rg-mobile-nav>.rg-nav-item,.rg-mobile-more>summary{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:56px;width:100%;padding:5px 3px;font-size:11px;white-space:normal;text-align:center}
+  .rg-mobile-nav .rg-nav-icon{width:22px;height:22px;font-size:19px}
+  .rg-mobile-nav .rg-nav-active{background:#263a2e;box-shadow:inset 0 -2px 0 var(--rg-lime)}
+  .rg-mobile-more{display:block;min-width:0}
+  .rg-mobile-more>summary{list-style:none;cursor:pointer}
+  .rg-mobile-more>summary::-webkit-details-marker{display:none}
+  .rg-more-panel{position:absolute;left:10px;right:10px;bottom:calc(73px + env(safe-area-inset-bottom,0px));padding:12px;background:var(--rg-sidebar);border:1px solid var(--rg-line);border-radius:16px;box-shadow:0 20px 60px #000a;max-height:calc(100dvh - 110px);overflow-y:auto}
+  .rg-more-header{display:flex;align-items:center;justify-content:space-between;padding:3px 7px 6px;border-bottom:1px solid var(--rg-line);margin-bottom:5px}
+  .rg-mobile-nav .rg-more-panel .rg-nav-item{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;min-height:44px;text-align:left;font-size:14px;padding:8px 10px;gap:10px;white-space:normal;width:100%}
+  .rg-more-panel .rg-mode-status,.rg-more-panel .rg-signout{margin-left:10px}
+  .rg-more-panel .rg-signout{min-height:44px}
+  .rg-view section[id],.rg-view div[id],.rg-page-title{scroll-margin-top:14px;scroll-margin-bottom:84px}
+  .rg-main,.rg-career .rg-subpage{padding:22px 18px 32px}
+}
+@media(max-width:640px){
+  .rg-topbar{padding:10px 12px}
+  .rg-topbar .rg-avatar,.rg-topbar .rg-icon-button{width:40px;height:40px}
+  .rg-hero-grid,.rg-overview-pair,.rg-setup-steps,.rg-focus-grid{grid-template-columns:1fr}
+  .rg-activity-grid{grid-template-columns:1fr;gap:9px}
+  .rg-activity-card{min-height:0;padding:15px}
+  .rg-activity-top{margin-bottom:8px}
+  .rg-activity-card p{margin-bottom:10px}
+  .rg-main,.rg-career .rg-subpage{padding:20px 13px 26px}
+  .rg-rating-hero{padding:21px;min-height:0}
+  .rg-stat-card{padding:14px}
+  .rg-setup-compact{padding:15px}
+  .rg-setup-compact>div{flex-basis:100%}
+  .rg-section-heading h2{font-size:19px}
+  .rg-top-plan{display:none}
+}
+@media(max-width:350px){.rg-topbar .rg-avatar,.rg-topbar .rg-icon-button{width:36px;height:36px}.rg-mobile-nav>.rg-nav-item,.rg-mobile-more>summary{font-size:10px}}
+.rg-starter-rewards{margin:22px 0 18px}
+.rg-starter-rewards h2{font-size:20px;font-weight:850;letter-spacing:-.025em;margin-bottom:12px}
+.rg-starter-reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rg-starter-reward-grid strong{display:block;font-size:22px;font-weight:850;margin:8px 0;letter-spacing:-.03em}
+.rg-starter-reward-grid p{font-size:13px;line-height:1.6;color:var(--rg-muted)}
+.rg-login-panel{border:1px solid var(--rg-line);padding:30px;border-radius:22px;background:var(--rg-panel);max-width:480px;box-shadow:0 16px 60px #0004}
+.rg-login-art{background-position:60% center;padding:42px}
+.rg-login-copy{font-size:clamp(42px,5vw,72px)}
+.rg-access-screen{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.rg-access-screen>.rg-stat-card{max-width:520px;width:100%;padding:28px}
+@media(max-width:640px){.rg-starter-reward-grid{grid-template-columns:1fr;gap:9px}.rg-login-panel{padding:22px}.rg-login-form{min-height:100dvh}}
+
+/* First-day orientation and membership comparison; scoped to the Career shell. */
+.rg-starter-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;border-radius:18px;border:1px solid #405d4c;background:linear-gradient(105deg,#102622ef,#20392de0),url('/career/fairway-dawn.webp') center/cover;margin-bottom:18px}
+.rg-starter-intro h2{font-size:clamp(23px,3vw,34px);font-weight:850;letter-spacing:-.04em;line-height:1.12;margin:8px 0}
+.rg-starter-intro p:not(.rg-kicker){color:var(--rg-muted);font-size:14px;line-height:1.6;max-width:63ch}
+.rg-starter-intro-level{flex:none;display:grid;gap:4px;border:1px solid #597451;padding:13px 16px;border-radius:12px;background:#182e24}
+.rg-starter-intro-level strong{font-size:25px;color:var(--rg-lime);font-weight:850}
+.rg-starter-intro-level span{font-size:12px;color:var(--rg-muted)}
+.rg-membership-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:clamp(20px,3vw,34px);border:1px solid #587354;border-radius:20px;background:linear-gradient(105deg,#102420fa,#143126d9 65%,#193529b0),url('/career/fairway-dawn.webp') center/cover;margin-bottom:18px}
+.rg-membership-hero h2{font-size:clamp(26px,3.3vw,42px);font-weight:900;line-height:1.1;letter-spacing:-.045em;margin:8px 0 12px}
+.rg-membership-hero p:not(.rg-kicker){max-width:62ch;font-size:14px;line-height:1.65;color:#c8d9cd;margin-bottom:14px}
+.rg-membership-price{flex:none;text-align:right;color:var(--rg-lime)}
+.rg-membership-price strong{font-size:clamp(38px,5vw,56px);font-weight:900;letter-spacing:-.055em;white-space:nowrap}
+.rg-membership-price span{font-size:14px;color:var(--rg-muted)}
+.rg-membership-price p{font-size:12px!important;margin:0!important}
+.rg-membership-grid,.rg-membership-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rg-membership-card{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rg-membership-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rg-membership-card-title h3{font-size:23px;font-weight:850;letter-spacing:-.025em}
+.rg-membership-card-price{font-size:30px;font-weight:850}
+.rg-membership-card-price span{font-size:13px;color:var(--rg-muted);font-weight:500}
+.rg-membership-card ul{display:grid;gap:10px;margin:0 0 8px;padding:0;list-style:none}
+.rg-membership-card li{display:flex;gap:10px;font-size:14px;line-height:1.5;align-items:baseline}
+.rg-membership-card li span{color:var(--rg-lime);font-weight:800;flex:none}
+.rg-membership-card>a{margin-top:auto;align-self:stretch;text-align:center;justify-content:center}
+.rg-membership-premium{border-color:#8ba957;background:linear-gradient(145deg,#273d2b,#1b2b26)}
+.rg-membership-heading{font-size:23px;letter-spacing:-.025em;font-weight:850;margin:24px 0 12px}
+.rg-membership-benefits{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rg-membership-benefits article{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rg-membership-benefits h3,.rg-membership-fairness h3{font-size:19px;font-weight:850}
+.rg-membership-benefits p:not(.rg-kicker),.rg-membership-fairness p{font-size:13px;line-height:1.7;color:var(--rg-muted)}
+.rg-membership-benefits a:first-of-type{margin-top:auto}
+.rg-membership-fairness{margin-top:18px}
+.rg-membership-fairness p{margin-top:9px}
+@media(max-width:720px){.rg-membership-grid,.rg-membership-benefits{grid-template-columns:1fr}.rg-membership-hero,.rg-starter-intro{align-items:flex-start;flex-direction:column;gap:12px}.rg-membership-price{text-align:left}.rg-starter-intro-level{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rg-membership-hero h2{font-size:30px}}
+
+/* Return loop: one cross-mode activity date, one weekly rhythm, no paid advantage. */
+.rg-momentum{margin:18px 0;display:grid;gap:16px;min-width:0}
+.rg-momentum-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rg-momentum-header h2{font-size:clamp(21px,3vw,27px);font-weight:850;letter-spacing:-.035em;line-height:1.15;margin:5px 0 8px}
+.rg-momentum-header p,.rg-momentum-panel p{font-size:12px;line-height:1.65}
+.rg-momentum-next{padding:15px;border:1px solid #476456;background:#1b332a;border-radius:12px;display:grid;gap:7px;min-width:0}
+.rg-momentum-next h3,.rg-momentum-panel h3{font-weight:800;font-size:16px;line-height:1.25}
+.rg-momentum-next p{color:#c2d6ce}
+.rg-momentum-next .rg-primary-button{justify-self:start;margin-top:3px}
+.rg-momentum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.rg-momentum-panel{display:grid;align-content:start;gap:10px;border:1px solid var(--rg-line);border-radius:12px;padding:15px;min-width:0}
+.rg-momentum-heading{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.rg-momentum-heading strong{font-size:13px;color:var(--rg-lime);white-space:nowrap}
+.rg-momentum progress{width:100%;height:7px;border:0;border-radius:9px;overflow:hidden;accent-color:var(--rg-lime);background:#354846}
+.rg-momentum progress::-webkit-progress-bar{background:#354846}
+.rg-momentum progress::-webkit-progress-value{background:var(--rg-lime);border-radius:9px}
+.rg-momentum progress::-moz-progress-bar{background:var(--rg-lime);border-radius:9px}
+.rg-momentum-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0}
+.rg-momentum-days li{display:grid;place-items:center;gap:5px;padding:7px 2px;border:1px solid var(--rg-line);border-radius:8px;color:var(--rg-muted);min-width:0;font-size:10px}
+.rg-momentum-days li strong{font-size:13px;color:var(--rg-text);font-variant-numeric:tabular-nums}
+.rg-momentum-days li[data-complete="true"]{background:#243c30;border-color:#63894e;color:#d9f1ab}
+.rg-momentum-days li[data-complete="true"] strong{color:var(--rg-lime)}
+.rg-momentum-days li[data-today="true"]{outline:1px solid var(--rg-green);outline-offset:1px}
+.rg-momentum-steps{list-style:none;display:grid;gap:8px;padding:0;margin:0}
+.rg-momentum-steps li{display:flex;gap:9px;align-items:center;color:var(--rg-muted);font-size:12px;font-weight:650}
+.rg-momentum-steps li span{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--rg-line);border-radius:50%;font-size:12px}
+.rg-momentum-steps li[data-complete="true"] span{background:var(--rg-lime);border-color:var(--rg-lime);color:#182817}
+.rg-momentum-foot{border-top:1px solid var(--rg-line);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--rg-muted);line-height:1.6}
+@media(max-width:720px){.rg-momentum-header{grid-template-columns:1fr}.rg-momentum-next .rg-primary-button{width:100%}.rg-momentum-panel{padding:12px}.rg-momentum-heading{flex-wrap:wrap}.rg-momentum-days{gap:3px}.rg-momentum-days li{font-size:9px;padding:6px 1px}}

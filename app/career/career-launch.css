@@ -1,0 +1,34 @@
+.rg-launch{--ink:#eaf0e9;--muted:#a9b9b2;--acid:#c9f36f;background:#0d1615;color:var(--ink);font-family:var(--font-geist-sans),Arial,sans-serif;min-height:100vh;line-height:1.55}
+.rg-launch *{box-sizing:border-box}
+.rg-launch a:focus-visible{outline:2px solid #c9f36f;outline-offset:4px}
+.rg-launch-nav,.rg-launch-footer{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(18px,5vw,64px)}
+.rg-launch-brand{font-size:20px;font-weight:900;line-height:1;letter-spacing:-.08em;text-decoration:none}.rg-launch-brand span{color:var(--acid);margin-left:3px}
+.rg-launch-nav nav{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(14px,3vw,30px);font-weight:600;font-size:13px}
+.rg-launch-nav-login{color:var(--acid)}
+.rg-launch-hero{min-height:540px;display:flex;align-items:center;background:linear-gradient(90deg,#0c1a16f7 0%,#0c1a16df 33%,#0c1a1650 100%),url(/career/fairway-dawn.webp) center 53%/cover no-repeat;padding:clamp(56px,9vw,120px) clamp(24px,8vw,110px)}
+.rg-launch-content{max-width:790px}
+.rg-launch-eyebrow{font-size:12px;font-weight:850;color:var(--acid);text-transform:uppercase;letter-spacing:.13em;margin-bottom:12px}
+.rg-launch h1{font-size:clamp(42px,7.2vw,100px);line-height:1.03;letter-spacing:-.055em;font-weight:900;margin:0 0 24px}
+.rg-launch h1 em{font-style:normal;color:var(--acid)}
+.rg-launch-hero p:not(.rg-launch-eyebrow){max-width:520px;font-size:clamp(15px,1.8vw,18px);color:#dbe9e0}
+.rg-launch-ctas{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+.rg-launch-primary,.rg-launch-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 20px;border-radius:8px;font-size:14px;font-weight:800;text-decoration:none}
+.rg-launch-primary{background:var(--acid);color:#142417}.rg-launch-primary:hover{background:#dcffa2}
+.rg-launch-secondary{border:1px solid #b4ccc0;background:#101e1bc9;color:white}.rg-launch-secondary:hover{background:#29483b}
+.rg-launch-hero p.rg-launch-note{margin-top:14px;font-size:12px;color:#c9d8ce}
+.rg-launch-section{max-width:1280px;margin:auto;padding:64px clamp(18px,5vw,64px);scroll-margin-top:15px}
+.rg-launch-section h2{font-size:clamp(27px,4vw,46px);line-height:1.15;font-weight:850;letter-spacing:-.04em;margin:0 0 15px}
+.rg-launch-grid,.rg-launch-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.rg-launch-grid article,.rg-launch-plans article{border:1px solid #334640;background:#182723;border-radius:14px;padding:26px}
+.rg-launch-icon{font-size:28px;color:var(--acid)}
+.rg-launch h3{font-size:22px;font-weight:800;margin:12px 0 8px}.rg-launch-grid p,.rg-launch-intro,.rg-launch-season p:not(.rg-launch-eyebrow){color:var(--muted);font-size:15px}
+.rg-launch-season{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(130deg,#263e35,#132c21);border:1px solid #456454;border-radius:14px;padding:32px;margin-top:24px}
+.rg-launch-season-badge{border:2px solid #628d5f;border-radius:15px;padding:18px;text-align:center;font-size:34px;font-weight:900;line-height:1.1;color:var(--acid);flex-shrink:0}.rg-launch-season-badge span{font-size:10px;letter-spacing:.1em}
+.rg-launch-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rg-launch-plans article.rg-launch-pro{border-color:#7d9d53;background:#203326}
+.rg-launch-price{font-size:37px;font-weight:900;letter-spacing:-.04em;margin:8px 0 20px}.rg-launch-price span{font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.rg-launch-plans ul{list-style:none;padding:0;display:grid;gap:12px;font-size:14px}
+.rg-launch-plans li{display:flex;gap:10px}.rg-launch-plans li::before{content:"✓";color:var(--acid);font-weight:bold}
+.rg-launch-disclaimer{font-size:12px;max-width:780px;margin:24px 0;color:var(--muted)}
+.rg-launch-footer{border-top:1px solid #334640;color:var(--muted);font-size:12px;flex-wrap:wrap}
+@media(max-width:700px){.rg-launch-nav{align-items:flex-start;gap:14px;flex-direction:column;padding-block:16px}.rg-launch-nav nav{gap:16px}.rg-launch-hero{min-height:0;background-image:linear-gradient(90deg,#0c1a16f0,#0c1a16b0),url(/career/fairway-dawn.webp);padding:64px 20px}.rg-launch-ctas{flex-direction:column;align-items:stretch}.rg-launch-grid,.rg-launch-plans{grid-template-columns:1fr}.rg-launch-section{padding-block:38px}.rg-launch-season{align-items:flex-start;flex-direction:column;padding:22px}.rg-launch-grid article,.rg-launch-plans article{padding:22px}}

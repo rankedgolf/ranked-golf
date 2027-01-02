@@ -1,3 +1,5 @@
+import { RatingExplanation } from "@/app/career/RatingGuide";
+import { RATING_NOTICE, RATING_AFFILIATION } from "@/lib/rating-research/rating-notice";
 export default function DisclaimerPage() {
   return (
     <main className="min-h-screen p-8">
@@ -7,7 +9,7 @@ export default function DisclaimerPage() {
         </h1>
 
         <p className="mt-4 text-sm text-gray-500">
-          Last Updated: September 2026
+          Updated January 1, 2027
         </p>
 
         <div className="mt-8 space-y-6 text-gray-700">
@@ -25,18 +27,15 @@ export default function DisclaimerPage() {
             </p>
           </section>
 
-          <section>
-            <h2 className="text-2xl font-bold">
-              Rankings & Statistics
-            </h2>
+          <section id="ratings" className="scroll-mt-20 space-y-3">
+            <h2 className="text-2xl font-bold">Independent golf ratings</h2>
+            <p>{RATING_NOTICE} {RATING_AFFILIATION}</p>
+            <RatingExplanation/>
+            <p>Use the handicap or eligibility records required by your club or event organizer for competition. Ranked Golf does not issue or certify an official handicap.</p>
+          </section>
 
-            <p className="mt-2">
-              Rankings, indexes, trends, statistics,
-              and performance data are calculated
-              using platform-specific systems and are
-              not official handicaps or certified
-              golf rankings unless explicitly stated.
-            </p>
+          <section>
+            <h2 className="text-2xl font-bold">Rankings &amp; statistics</h2>
 
             <p className="mt-2">
               Rankings and statistics may change over

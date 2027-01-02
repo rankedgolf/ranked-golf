@@ -1,0 +1,16 @@
+import type { FounderGrant } from "./founder-grant";
+import type { LegacyProgress } from "./legacy";
+import type { SimulatorProgression } from "./simulator-progression";
+import type { CareerMomentumState } from "./momentum";
+import type { StarterJourney } from "./beta";
+import type { RoadToSpring } from "./road-to-spring";
+import type { TrainingProgress } from "./training";
+import type { SimCompetition } from "./simulator-competition";
+import type { CatalogUI, CatalogSegment, RatingCategory } from "./catalog";
+import type { CareerSetup } from "../career-preview/onboarding";
+import type { MembershipProgress } from "./progression";
+import type { SeasonPass, SimulatorHistory } from "./season-pass";
+import type { RewardSummary } from "./receipts";
+export type StagingTee = {id:string; course_id:string; course_name:string; tee_box:string; holes:9|18; par:number; course_rating:number; slope_rating:number; segment:CatalogSegment; rating_category:RatingCategory; source_kind:"fictional_fixture"|"reviewed_contribution"|"member";trust:"verified"|"community"|"provisional"|"retired";flagged:boolean;confirmations:number};
+export type StagingPreferences = {featured_keys:string[];read_notice_keys:string[]};
+export type StagingUI = {founderToday?:string;billingEnabled?:boolean;billingNotice?:string|null;legacy?:LegacyProgress|null;founderGrant?:FounderGrant|null;simulatorProgression:SimulatorProgression;starterJourney:StarterJourney;momentum:CareerMomentumState;roadToSpring:RoadToSpring;training:TrainingProgress;trainingRequestId:string;trainingNotice:string|null;trainingResultId:string|null;competition:SimCompetition;competitionNotice:string|null;seasonPass:SeasonPass;simulator:SimulatorHistory;simulatorRequestId:string;simulatorNotice:string|null;simulatorResultId:string|null;membership:MembershipProgress;setup:CareerSetup|null;tees:StagingTee[];requestId:string;resultId:string|null;error:string|null;preferences:StagingPreferences;rewardSummary:RewardSummary;catalog:CatalogUI};

@@ -10,12 +10,10 @@ export async function GET(request: Request) {
   const db = await createClient();
   const {data:{user},error} = await db.auth.getUser();
   if(error || !user) return denied();
-  // Only the owner may resolve a round's private object key. Storage also enforces ownership.
-  const {data} = await supabaseAdmin.from("rounds").select("proof_url")
-    .eq("user_id",user.id).eq("id",id).maybeSingle();
-  const key = proofPath(data?.proof_url,user.id,process.env.NEXT_PUBLIC_SUPABASE_URL!);
+  const {data}=await db.rpc("rg_archive_my_proofs").eq("round_id",id).maybeSingle<{object_key:string}>();
+  const key = proofPath(data?.object_key,user.id,process.env.NEXT_PUBLIC_SUPABASE_URL!);
   if(!key) return denied();
-  const file = await db.storage.from("round-proofs").download(key);
+  const file = await supabaseAdmin.storage.from("round-proofs").download(key);
   if(file.error || !file.data) return denied();
   const type = file.data.type;
   const image = /^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(type);

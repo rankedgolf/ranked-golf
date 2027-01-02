@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
 import LeaderboardFilters from "./LeaderboardFilters";
 import { isPro } from "@/lib/membership/isPro";
@@ -17,6 +18,7 @@ export default async function LeaderboardPage({
   }>;
 }) {
   const params = await searchParams;
+  const archived=careerArchiveRehearsalEnabled();
   const supabase = await createClient();
 
   const {
@@ -66,7 +68,7 @@ export default async function LeaderboardPage({
 )
   `);
 
-  if (params.season !== "all" && activeSeason?.id) {
+  if (params.season !== "all" && (!archived || params.season) && activeSeason?.id) {
     query = query.eq("season_id", activeSeason.id);
   }
 
@@ -174,16 +176,16 @@ export default async function LeaderboardPage({
       <div className="mb-6">
         <div>
           <h1 className="text-3xl font-bold">
-            Ranked Golf World Leaderboard
+            {archived?"Historical World Rankings":"Ranked Golf World Leaderboard"}
           </h1>
 
           <p className="text-gray-600">
-            {activeSeason?.name || "Current Season"} Rankings
+            {archived?"Original Ranked Golf rankings, preserved as history.":(activeSeason?.name || "Current Season")+" Rankings"}
           </p>
 
           <div className="mt-4 flex flex-col gap-2 text-sm md:flex-row md:items-center md:gap-4">
-            <Link href="/dashboard" className="underline">
-              Dashboard
+            <Link href={archived?"/career/leaderboard":"/dashboard"} className="underline">
+              {archived?"Current Career Leaderboards":"Dashboard"}
             </Link>
 
             <Link href="/feed" className="underline">

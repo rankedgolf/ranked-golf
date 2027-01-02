@@ -1,26 +1,28 @@
 import Link from "next/link";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
 import { getEventStatus } from "@/lib/events/getEventStatus";
 
 export default async function EventsPage() {
   const supabase = await createClient();
 
-  const { data: events, error } = await supabase
+  const archive=careerArchiveRehearsalEnabled();
+  let query = supabase
     .from("events")
-    .select("*")
-    .eq("is_active", true)
+    .select("id,title,slug,description,start_date,end_date,is_active,requires_proof,requires_partner,is_cash_event")
     .order("start_date", { ascending: true });
+  if(!archive)query=query.eq("is_active",true);
+  const {data:events,error}=await query;
 
-  console.log("Events:", events);
-  console.log("Events error:", error);
+  if(error)console.error("Event directory unavailable",error.code);
 
   return (
     <main className="min-h-screen p-8">
       <div className="mx-auto max-w-5xl">
-        <h1 className="text-4xl font-bold">Events</h1>
+        <h1 className="text-4xl font-bold">{archive?"Historical events":"Events"}</h1>
 
         <p className="mt-3 text-gray-600">
-          Join weekly and monthly real-round golf events.
+          {archive?"Read-only events and results from the original Ranked Golf era.":"Join weekly and monthly real-round golf events."}
         </p>
 
         <div className="mt-8 grid gap-4">
@@ -83,7 +85,7 @@ export default async function EventsPage() {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusClass}`}
                       >
-                        {status}
+                        {archive?"Archived":status}
                       </span>
                     );
                   })()}
@@ -94,7 +96,7 @@ export default async function EventsPage() {
 
           {!events?.length && (
             <div className="rounded-xl border p-5 text-gray-600">
-              No active events yet.
+              {archive?"No archived events yet.":"No active events yet."}
             </div>
           )}
         </div>

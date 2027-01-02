@@ -1,0 +1,32 @@
+import type { PassReward, SeasonPass } from "@/lib/career-staging/season-pass";
+import { equipSeasonReward } from "./staging-actions";
+const earned=(r:PassReward)=>r.earnedAt!==null;
+export function SeasonPassOverview({pass}:{pass:SeasonPass}){
+ const s=pass.current;
+ return <section className="rg-stat-card rg-pass-overview rg-season-panel">
+   <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="rg-kicker">Season Pass · {s.name}</p><h2 className="mt-2 text-2xl font-extrabold">Your year-round golf journey</h2></div><span className="rg-coach-chip">OUTDOOR + SIM</span></div>
+   <div className="mt-4 flex flex-wrap items-end gap-4"><div><p className="rg-season-points">{s.points}</p><p className="text-sm rg-muted">Season Points</p></div><div className="grid flex-1 grid-cols-2 gap-2"><div className="rg-coach-detail"><p className="text-xs rg-muted">Outdoor credit days</p><p className="mt-1 text-xl font-extrabold">{s.outdoorDays}</p></div><div className="rg-coach-detail"><p className="text-xs rg-muted">Simulator credit days</p><p className="mt-1 text-xl font-extrabold">{s.simulatorDays}</p></div></div></div>
+   {pass.equipped&&<p className="mt-3 text-sm rg-coach-accent">{pass.equipped.emblem} {pass.equipped.title} · {pass.equipped.season}</p>}
+   <div className="mt-4 flex flex-wrap gap-2"><a href="#season-pass" className="rg-primary-button">View pass ↗</a><a href="#simulator-submit" className="rg-outline-button">Log simulator round ↗</a></div>
+ </section>;
+}
+function RewardTile({reward,locked}:{reward:PassReward;locked:boolean}){
+ return <article className={"rg-season-reward"+(earned(reward)?" rg-season-earned":"")}><div className="flex justify-between items-center gap-2"><span aria-hidden="true" className="rg-season-emblem">{reward.emblem}</span><span className="text-xs rg-muted">{earned(reward)?"✓ Earned":locked?"Pro required":reward.target+" SP"}</span></div><h3 className="mt-2 font-bold">{reward.title}</h3>
+ {earned(reward)?<p className="mt-2 text-xs rg-muted">Earned {reward.earnedAt}</p>:locked?<p className="mt-2 text-xs rg-muted">Premium track</p>:<><progress className="mt-3 h-2 w-full accent-lime-400" max={reward.target} value={reward.progress} aria-label={reward.title+" progress"}/><p className="mt-1 text-xs rg-muted">{reward.progress} / {reward.target} SP</p></>}</article>;
+}
+export function CareerSeasonPass({pass,pro}:{pass:SeasonPass;pro:boolean}){
+ const s=pass.current;
+ return <section id="season-pass" className="rg-stat-card rg-season-panel"><p className="rg-kicker">Playing rewards · {s.name}</p><h2 className="mt-1 text-2xl font-extrabold">Playing Season Pass</h2><p className="mt-2 text-sm rg-muted">Separate playing-day reward track. Ends {s.end} UTC. Earn cosmetic titles and emblems through regular play, indoors or outdoors.</p>
+   <div className="mt-4 grid grid-cols-2 gap-3"><div className="rg-coach-tile"><p className="rg-kicker">Free track</p><p className="mt-2 text-3xl font-black">{s.points} <span className="text-sm rg-muted">SP</span></p></div><div className="rg-coach-tile"><p className="rg-kicker">Pro track</p><p className="mt-2 text-3xl font-black">{pro?s.proPoints:"🔒"} <span className="text-sm rg-muted">{pro?"SP":"Pro"}</span></p></div></div>
+   {(["free","pro"] as const).map(track=><div key={track} className="mt-5"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-extrabold">{track==="free"?"Free rewards":"Pro rewards"}</h3>{track==="pro"&&!pro&&<a href="#career-membership" className="rg-text-link text-xs">Explore Pro ↗</a>}</div><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{s.rewards.filter(r=>r.track===track).map(r=><RewardTile key={r.key} reward={r} locked={track==="pro"&&!pro}/>)}</div></div>)}
+   <div className="mt-5 rg-coach-tile"><h3 className="font-bold">Season Points per playing day</h3><dl className="mt-3 grid grid-cols-2 gap-2 text-sm">{[["Outdoor · 18 holes","4 SP"],["Simulator · 18 holes","2 SP"],["Outdoor · 9 holes","2 SP"],["Simulator · 9 holes","1 SP"]].map(([label,v])=><div key={label} className="rg-coach-detail"><dt className="text-xs rg-muted">{label}</dt><dd className="mt-1 font-extrabold">{v}</dd></div>)}</dl><p className="mt-3 text-xs leading-5 rg-muted">Only the highest eligible card per UTC played date counts toward each track. Premium credit requires a card saved while Pro. Participation points are not XP, Round Rating, a handicap or competition points.</p></div>
+ </section>;
+}
+export function SeasonTrophyCabinet({pass,notice}:{pass:SeasonPass;notice:string|null}){
+ return <section id="season-trophy-cabinet" className="rg-stat-card rg-season-panel"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="rg-kicker">Career legacy</p><h2 className="mt-1 text-2xl font-extrabold">Season trophy cabinet</h2></div><span className="rg-coach-chip">{pass.earned.length} TROPHIES</span></div>
+   {notice==="equipped"&&<p role="status" className="mt-3 text-sm rg-coach-accent">Profile showcase updated.</p>}{notice==="failed"&&<p role="alert" className="mt-3 text-sm">Could not save your showcase. Please try again.</p>}
+   {pass.earned.length?<><form action={equipSeasonReward} className="mt-4 flex flex-wrap gap-2 items-end"><label className="min-w-0 flex-1 text-sm font-bold">Profile title & emblem<select key={pass.equipped?.key??"none"} name="key" defaultValue={pass.equipped?.key??""} className="mt-2 block w-full rounded-lg border p-3"><option value="">No seasonal title</option>{pass.earned.map(r=><option key={r.key} value={r.key}>{r.emblem} {r.title} · {r.season}</option>)}</select></label><button className="rg-primary-button" type="submit">Equip title</button></form>
+     {pass.seasons.filter(s=>s.rewards.some(earned)).map(s=><div key={s.key} className="mt-5"><h3 className="font-bold">{s.name}</h3><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{s.rewards.filter(earned).map(r=><RewardTile key={r.key} reward={r} locked={false}/>)}</div></div>)}</>:<p className="mt-3 text-sm rg-muted">Play your first qualifying season rounds to begin collecting titles. <a href="#season-pass" className="rg-text-link">Explore the pass ↗</a></p>}
+   <p className="mt-4 text-xs leading-5 rg-muted">Past season rewards remain available even after the pass ends or your membership changes. Voided or corrected cards can change eligibility. These are earned participation cosmetics, not championship or skill titles.</p>
+ </section>;
+}

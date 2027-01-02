@@ -15,7 +15,7 @@ export default async function CoursesPage({
 
   let query = supabase
     .from("courses")
-    .select("*")
+    .select("id,name,city,state,country,par,course_rating,slope_rating")
     .order("state", { ascending: true })
     .order("name", { ascending: true });
 

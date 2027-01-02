@@ -1,7 +1,6 @@
-import { roundFields, profileFields } from "@/lib/supabase/columns";
 import Link from "next/link";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
-import FollowButton from "./components/FollowButton";
 import { isPro } from "@/lib/membership/isPro";
 import { getLevelTitle } from "@/lib/campaign/levelTitles";
 import ShareProfileButton from "./components/ShareProfileButton";
@@ -29,7 +28,7 @@ export default async function PlayerProfilePage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select(profileFields)
+    .select("id,user_id,display_name,profile_photo_url,city,state,division,level,xp,membership_tier")
     .eq("is_test_account", false)
     .eq("user_id", id)
     .single();
@@ -42,7 +41,7 @@ export default async function PlayerProfilePage({
 
   let isFollowing = false;
 
-  if (user && user.id !== id) {
+  if (!careerArchiveRehearsalEnabled() && user && user.id !== id) {
     const { data: follow } = await supabase
       .from("player_follows")
       .select("id")
@@ -56,7 +55,7 @@ export default async function PlayerProfilePage({
   const { data: rounds } = await supabase
     .from("rounds")
     .select(`
-      ${roundFields},
+      id,user_id,course_id,course_name,points,birdies,holes,score,trust_level,score_differential,played_at,round_type,
       courses (
         city,
         state
@@ -341,13 +340,7 @@ const topPercent =
 
   <ShareProfileButton playerId={id} />
 
-      {user && user.id !== id && (
-        <FollowButton
-          currentUserId={user.id}
-          targetUserId={id}
-          isFollowing={isFollowing}
-        />
-      )}
+      
     </div>
   </div>
 

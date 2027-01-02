@@ -1,9 +1,10 @@
-import { related, roundFields } from "@/lib/supabase/columns";
 import Link from "next/link";
+import {careerArchiveRehearsalEnabled} from "@/lib/career-staging/config";
 import { createClient } from "@/lib/supabase/server";
 import EventCountdown from "@/app/components/EventCountdown";
 
 export default async function HomePage() {
+  const archive=careerArchiveRehearsalEnabled();
   const supabase = await createClient();
 
   const today = new Date().toISOString().split("T")[0];
@@ -28,12 +29,13 @@ const { data: activeEvents } = await supabase
   const { data: recentRounds } = await supabase
     .from("rounds")
     .select(`
-      ${roundFields},
+      id, score, course_name, score_differential, points,
       profiles (
         display_name,
         is_test_account
       )
     `)
+    .eq("is_public", true)
     .order("created_at", { ascending: false })
     .limit(10);
 
@@ -45,7 +47,8 @@ const { data: activeEvents } = await supabase
 
  const visibleRecentRounds =
   recentRounds
-    ?.filter((round: any) => !related(round.profiles)?.is_test_account)
+    ?.map(round=>({...round,profiles:Array.isArray(round.profiles)?round.profiles[0]:round.profiles}))
+    .filter(round => round.profiles && !round.profiles.is_test_account)
     .slice(0, 3) || [];
 
 const foundingSpotsLeft = Math.max(
@@ -66,23 +69,19 @@ const foundingSpotsLeft = Math.max(
 </h1>
 
 <p className="mt-6 text-xl leading-relaxed text-green-100 md:text-2xl">
-  Submit real rounds.
-  <br />
-  Earn ranking points.
-  <br />
-  Compete against golfers worldwide.
+  {archive?<>Build your rating.<br/>Earn XP, levels and seasonal rewards.<br/>Play outdoors, indoors or practice with purpose.</>:<>Submit real rounds.<br/>Earn ranking points.<br/>Compete against golfers worldwide.</>}
 </p>
 
 <p className="mt-6 text-lg font-bold text-yellow-300">
-  ⭐ Get Your First World Ranking in Under 2 Minutes.
+  {archive?"Your next milestone starts with your next round.":"⭐ Get Your First World Ranking in Under 2 Minutes."}
 </p>
 
           <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
   <Link
-    href="/signup"
+    href={archive?"/career/launch":"/signup"}
     className="rounded-xl bg-green-700 px-7 py-4 font-bold text-white transition hover:bg-green-600"
   >
-    Join the Rankings
+    {archive?"Start Career Mode":"Join the Rankings"}
   </Link>
 
   <Link
@@ -96,14 +95,14 @@ const foundingSpotsLeft = Math.max(
     href="/leaderboard"
     className="rounded-xl border border-white/20 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white hover:text-black"
   >
-    View Leaderboard
+    {archive?"Historical Rankings":"View Leaderboard"}
   </Link>
 
   <Link
     href="/feed"
     className="rounded-xl border border-white/20 bg-white/5 px-7 py-4 font-bold text-white transition hover:bg-white hover:text-black"
   >
-    Recent Activity
+    {archive?"Historical Activity":"Recent Activity"}
   </Link>
 </div>
         </div>
@@ -116,7 +115,7 @@ const foundingSpotsLeft = Math.max(
   </p>
 
   <p className="mt-2 text-lg font-extrabold">
-    Golfers Competing
+    {archive?"Legacy golfers":"Golfers Competing"}
   </p>
 
   <p className="mt-1 text-sm text-gray-600">
@@ -130,7 +129,7 @@ const foundingSpotsLeft = Math.max(
   </p>
 
   <p className="mt-2 text-lg font-extrabold">
-    Rounds Submitted
+    {archive?"Archived rounds":"Rounds Submitted"}
   </p>
 
   <p className="mt-1 text-sm text-gray-600">
@@ -142,11 +141,11 @@ const foundingSpotsLeft = Math.max(
   <p className="text-4xl font-extrabold">🏆</p>
 
   <p className="mt-2 text-lg font-extrabold">
-    Live World Rankings
+    {archive?"Career Rating":"Live World Rankings"}
   </p>
 
   <p className="mt-1 text-sm text-gray-600">
-    Every submitted round counts toward your world ranking.
+    {archive?"Track your ability with eligible scorecards.":"Every submitted round counts toward your world ranking."}
   </p>
 </div>
 </section>
@@ -206,7 +205,7 @@ const foundingSpotsLeft = Math.max(
         </div>
       </section>
 
- <section className="mx-auto mt-16 max-w-5xl px-6">
+ {!archive&&<section className="mx-auto mt-16 max-w-5xl px-6">
   <div className="rounded-2xl border bg-gradient-to-r from-green-50 to-white p-10">
     <div className="text-center">
       <p className="text-sm font-bold uppercase tracking-[0.3em] text-green-700">
@@ -285,13 +284,13 @@ const foundingSpotsLeft = Math.max(
       </div>
     )}
   </div>
-</section>
+</section>}
 
       <section className="mx-auto mt-16 max-w-4xl px-6">
         <div className="rounded-2xl border bg-white p-6 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-2xl font-bold">
-              Recent Activity
+              {archive?"Historical Activity":"Recent Activity"}
             </h2>
 
             <Link
@@ -310,7 +309,7 @@ const foundingSpotsLeft = Math.max(
               >
                 <p>
                   <strong>
-                    {related(round.profiles)?.display_name ||
+                    {round.profiles?.display_name ||
                       "Player"}
                   </strong>{" "}
                   shot <strong>{round.score}</strong>{" "}
@@ -346,9 +345,7 @@ const foundingSpotsLeft = Math.max(
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-gray-300">
-            Create your profile, submit your first
-            three rounds, and start climbing the
-            Ranked Golf leaderboard.
+            {archive?"Create your Career profile, log your first activity and start earning rewards.":"Create your profile, submit your first round and start climbing the Ranked Golf leaderboard."}
           </p>
 
           <div className="mt-8">
@@ -362,7 +359,7 @@ const foundingSpotsLeft = Math.max(
         </div>
       </section>
 
-      <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-center">
+      {!archive&&      <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-center">
   <p className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
     Founding Member Badge
   </p>
@@ -379,7 +376,7 @@ The first 100 golfers to join Ranked Golf receive:
 • Recognition on their player profile
 • Free Pro Membership through December 31, 2026
   </p>
-</div>
+</div>}
     </main>
   );
 }
